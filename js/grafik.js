@@ -73,9 +73,12 @@ export function xy(kap, { x, seriler, xAd = "", yAd = "", tur = "cizgi", baslik,
           svg.append(r);
         });
       } else {
-        svg.append(el("polyline", { points: s.y.map((v, i) => `${px(i)},${py(v)}`).join(" "), fill: "none", stroke: s.renk, "stroke-width": 2.4, "stroke-dasharray": s.kesik ? "6 5" : "none" }));
-        if (x.length <= 30) s.y.forEach((v, i) => {
-          const c = el("circle", { cx: px(i), cy: py(v), r: 3.5, fill: s.renk });
+        const parcalar = [[]]; // eksik deger cizgiyi boler
+        s.y.forEach((v, i) => (Number.isFinite(v) ? parcalar.at(-1).push(`${px(i)},${py(v)}`) : parcalar.push([])));
+        parcalar.filter((p) => p.length > 1).forEach((p) => svg.append(el("polyline", { points: p.join(" "), fill: "none", stroke: s.renk, "stroke-width": 2.4, "stroke-dasharray": s.kesik ? "6 5" : "none" })));
+        if (x.length <= 30 || s.nokta) s.y.forEach((v, i) => {
+          if (!Number.isFinite(v)) return;
+          const c = el("circle", { cx: px(i), cy: py(v), r: s.nokta ? 6 : 3.5, fill: s.renk });
           c.append(el("title", {}, `${s.ad}, ${x[i]}: ${sayi(v, ondalik || 1)}`));
           svg.append(c);
         });

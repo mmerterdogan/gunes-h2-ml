@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fizik laboratuvarı · Güneşten hidrojen tahmini</title>
+<meta name="description" content="Işınım, sıcaklık ve sistem boyutunu değiştirerek güneşten hidrojen üretimini hesaplayan etkileşimli denge hâli modeli.">
+<link rel="stylesheet" href="css/stil.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23f2a900'/><text x='16' y='21' font-size='13' text-anchor='middle' font-family='Georgia' fill='%2314213d'>H2</text></svg>">
+</head>
+<body>
+<a class="atla" href="#icerik">İçeriğe geç</a>
+<header class="ust">
+  <div class="sar">
+    <nav aria-label="Sayfalar"><a href="index.html">Hikâye</a><a href="fizik-lab.html" aria-current="page">Fizik lab</a><a href="ml-lab.html">ML lab</a><a href="yontem.html">Yöntem</a><a href="kaynaklar.html">Kaynaklar</a></nav>
+    <button id="tema" type="button">Tema</button>
+  </div>
+  <div id="ilerleme"></div>
+</header>
+
+<main id="icerik">
+<div class="giris"><div class="sar">
+  <div class="etiket">Laboratuvar 1</div>
+  <h1>Fizik laboratuvarı</h1>
+  <p class="buyuk">Hava ve sistem değerlerini değiştir, hidrojen üretiminin nasıl tepki verdiğini gör. Hesap tarayıcında, projenin fizik modelinin denge hâliyle yapılır. Burada makine öğrenmesi yok ve gösterilen hiçbir değer ölçüm değil.</p>
+</div></div>
+
+<section id="girdi"><div class="sar">
+  <h2>1 · Hava</h2>
+  <p class="metin">Bir şehir, gün ve saat seçince o saatin uydu temelli verisi (PVGIS, 2022-2023) yüklenir. Kaydırıcılarla değiştirirsen kendi senaryonu denersin.</p>
+  <div class="secim"><div class="grup" id="sehir" role="group" aria-label="Şehir"></div>
+    <label>Gün <input type="date" id="gun" min="2022-01-01" max="2023-12-31" value="2023-06-24"></label></div>
+  <div class="iki"><div><label for="saat">Yerel saat: <strong id="saat-v">…</strong></label><input type="range" id="saat" min="0" max="23" step="1"></div><div><label for="G">Panel yüzeyine ışınım (W/m²): <strong id="G-v">…</strong></label><input type="range" id="G" min="0" max="1200" step="1"></div><div><label for="T">Hava sıcaklığı (°C): <strong id="T-v">…</strong></label><input type="range" id="T" min="-20" max="45" step="0.1"></div></div>
+  <p id="kaynak" class="not" aria-live="polite"></p>
+
+  <h2>2 · Sistem</h2>
+  <div class="iki"><div><label for="P_PEAK">PV kurulu gücü (kWp): <strong id="P_PEAK-v">…</strong></label><input type="range" id="P_PEAK" min="20" max="300" step="5"></div><div><label for="ETA_SISTEM">PV sistem verimi, kablo ve kirlenme sonrası (%): <strong id="ETA_SISTEM-v">…</strong></label><input type="range" id="ETA_SISTEM" min="75" max="98" step="1"></div><div><label for="PANEL_VERIMI">Panel verimi (%): <strong id="PANEL_VERIMI-v">…</strong></label><input type="range" id="PANEL_VERIMI" min="15" max="24" step="0.5"></div><div><label for="P_NOM">Elektrolizör gücü (kW): <strong id="P_NOM-v">…</strong></label><input type="range" id="P_NOM" min="10" max="150" step="5"></div><div><label for="P_MIN_ORAN">Minimum yük (%): <strong id="P_MIN_ORAN-v">…</strong></label><input type="range" id="P_MIN_ORAN" min="0" max="40" step="1"></div><div><label for="R_ALAN">Hücre alan direnci, 60 °C (Ω·cm²): <strong id="R_ALAN-v">…</strong></label><input type="range" id="R_ALAN" min="0.1" max="0.4" step="0.01"></div><div><label for="YAS_SAAT">Stack'in çalışma yaşı (saat): <strong id="YAS_SAAT-v">…</strong></label><input type="range" id="YAS_SAAT" min="0" max="40000" step="1000"></div></div>
+  <p><button type="button" id="sifirla">Varsayılan sisteme dön</button></p>
+  <details><summary>Neden "elektrolizör verimi" diye bir kaydırıcı yok?</summary>
+    <p>Bu modelde verim bir girdi değil, sonuç. Akım yoğunluğu, stack sıcaklığı, hücre direnci ve yaş değiştikçe hesaplanır. Verimi etkilemek istiyorsan direnci ya da yaşı değiştir. Elektrolizör gücünü değiştirdiğinde hücre alanı aynı oranda ölçeklenir, böylece tam yükteki akım yoğunluğu sabit kalır. Bu bir tasarım varsayımı.</p>
+    <p>Panel verimi de kurulu güç (kWp) sabitken hidrojeni değiştirmez. Yalnız gereken panel alanını ve güneşten hidrojene toplam verimi değiştirir.</p></details>
+</div></section>
+
+<section id="sonuc"><div class="sar">
+  <h2>3 · Bu saatte ne oluyor?</h2>
+  <div class="uc dort" id="buyukler" data-yukleniyor></div>
+  <p class="not h2" id="aciklama" aria-live="polite"></p>
+  <figure class="grafik"><h4>Elektrik nereye gidiyor? (kW)</h4><div id="akis"></div>
+    <div class="uchlu"><p><b>Ne gösteriyor</b> Panelin ürettiği elektriğin kayıplara ve elektrolizöre dağılımı. Bir saat sürerse sayılar kWh olarak da okunur.</p><p><b>Sonuç</b> <span id="akis-sonuc"></span></p><p><b>Neden önemli</b> PV ve elektrolizör boyutu birbirine göre seçilmezse enerji boşa gider ya da cihaz beklemede kalır.</p></div></figure>
+  <details class="teknik"><summary>Hesabın ara değerleri</summary><div class="tablo" id="ara"></div>
+    <p>Su tüketimi stokiyometrik alt sınırdır. Oksijen ve su, hidrojen kütlesinden reaksiyon oranıyla hesaplanır. Isı terimi termonötr gerilime göre yaklaşık bir değerdir. Modelde basınç, katot aşırı gerilimi, kütle taşınımı kaybı, pompa, kurutma, sıkıştırma ve su saflaştırma yok. Bu yüzden gerçek bir tesisin verimi daha düşük olur.</p></details>
+</div></section>
+
+<section id="gunboyu"><div class="sar">
+  <h2>4 · Aynı sistem bütün gün</h2>
+  <p class="metin">Yukarıda seçtiğin günün 24 saati, seçtiğin sistemle. Elle değiştirdiğin ışınım ve sıcaklık burada kullanılmaz.</p>
+  <figure class="grafik"><h4>Güç (kW)</h4><div class="cizim" id="g-guc"></div><h4>Hidrojen debisi (g/h)</h4><div class="cizim" id="g-h2"></div>
+    <details><summary>Saatlik tablo</summary><div class="tablo" id="g-saatlik"></div></details>
+    <div class="uchlu"><p><b>Ne gösteriyor</b> Panelin verdiği güç, elektrolizöre giren güç ve hidrojen.</p><p><b>Sonuç</b> <span id="g-sonuc"></span></p><p><b>Neden önemli</b> Tek bir saat yanıltabilir; boyutlandırma kararı günün ve yılın toplamına bakar.</p></div></figure>
+  <div class="tablo" id="g-toplam"></div>
+  <h3>Şunları dene</h3>
+  <ul class="metin">
+    <li>Elektrolizörü 100 kW yap. Öğle saatlerindeki kırpma ne oluyor, sabah ve akşam çalışma süresi nasıl değişiyor?</li>
+    <li>Kapalı bir gün seç (örneğin İstanbul, 4 Haziran 2023) ve minimum yükü %30'a çıkar.</li>
+    <li>Işınımı sabit tutup sıcaklığı −10 °C'den 40 °C'ye çek. Panel ve stack ters yönde mi etkileniyor?</li>
+    <li>Stack yaşını artır ve kWh/kg değerini izle.</li>
+  </ul>
+  <p class="metin">Buradaki sayılar veri setindeki hedefle birebir aynı olmaz: hedef ayrıca stack'in ısınma gecikmesini, yıl içindeki yaşlanmayı ve ölçüm gürültüsünü içerir.</p>
+</div></section>
+</main>
+<footer><div class="sar">Muhammed Mert Erdoğan · İstanbul Üniversitesi-Cerrahpaşa, Makine Mühendisliği · 2026</div></footer>
+<script type="module" src="js/fizik-lab.js"></script>
+</body>
+</html>
