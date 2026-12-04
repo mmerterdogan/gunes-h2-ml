@@ -52,7 +52,7 @@ function ciz() {
   $("buyukler").innerHTML = [
     ["Hidrojen", `${sayi(r.mdot)} g/h`], ["Oksijen", `${sayi(r.o2, 2)} kg/h`],
     ["Su tüketimi (en az)", `${sayi(r.su, 2)} kg/h`], ["Elektrolizör yükü", yuzde(r.kullanim)],
-  ].map(([ad, d]) => `<div><h4>${ad}</h4><span class="deger">${d}</span></div>`).join("");
+  ].map(([ad, d]) => `<div><h3 class="k">${ad}</h3><span class="deger">${d}</span></div>`).join("");
 
   let m;
   if (G < p.G_ESIK) m = `Panele neredeyse ışık düşmüyor (${p.G_ESIK} W/m² altı). Üretim yok.`;
@@ -92,9 +92,9 @@ function gunBoyu() {
   const saatler = Array.from({ length: 24 }, (_, h) => ({ h, ...saatlik(h) }));
   const r = saatler.map((v) => hesapla(v.G, v.T, p));
   const x = saatler.map((v) => ikiHane(v.h));
-  xy($("g-guc"), { x, xAd: "yerel saat", yAd: "kW", baslik: "Gün boyu güç", yukseklik: 230, ondalik: 0, seriler: [
+  xy($("g-guc"), { x, xAd: "yerel saat", yAd: "kW", baslik: "Gün boyu güç", yukseklik: 230, tabloYok: true, ondalik: 0, seriler: [
     { ad: "Panel çıkışı", y: r.map((q) => q.P_pv), renk: "var(--gunes)" }, { ad: "Elektrolizöre giren", y: r.map((q) => q.P_stack), renk: "var(--su)" }] });
-  xy($("g-h2"), { x, xAd: "yerel saat", yAd: "g/h", baslik: "Gün boyu hidrojen", yukseklik: 220, seriler: [{ ad: "Hidrojen", y: r.map((q) => q.mdot), renk: "var(--h2)" }] });
+  xy($("g-h2"), { x, xAd: "yerel saat", yAd: "g/h", baslik: "Gün boyu hidrojen", yukseklik: 220, tabloYok: true, seriler: [{ ad: "Hidrojen", y: r.map((q) => q.mdot), renk: "var(--h2)" }] });
   tablo($("g-saatlik"), ["Saat", sag("Işınım W/m²"), sag("Hava °C"), sag("Panel kW"), sag("Stack kW"), sag("H₂ g/h")],
     saatler.map((v, i) => [x[i] + (v.bos ? " (eksik veri)" : ""), sag(sayi(v.G)), sag(sayi(v.T, 1)), sag(sayi(r[i].P_pv, 1)), sag(sayi(r[i].P_stack, 1)), sag(sayi(r[i].mdot))]));
   const top = (k) => r.reduce((a, q) => a + q[k], 0);

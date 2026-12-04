@@ -45,7 +45,7 @@
   <h2>3 · Bu saatte ne oluyor?</h2>
   <div class="uc dort" id="buyukler" data-yukleniyor></div>
   <p class="not h2" id="aciklama" aria-live="polite"></p>
-  <figure class="grafik"><h4>Elektrik nereye gidiyor? (kW)</h4><div id="akis"></div>
+  <figure class="grafik"><h3 class="k">Elektrik nereye gidiyor? (kW)</h3><div id="akis"></div>
     <div class="uchlu"><p><b>Ne gösteriyor</b> Panelin ürettiği elektriğin kayıplara ve elektrolizöre dağılımı. Bir saat sürerse sayılar kWh olarak da okunur.</p><p><b>Sonuç</b> <span id="akis-sonuc"></span></p><p><b>Neden önemli</b> PV ve elektrolizör boyutu birbirine göre seçilmezse enerji boşa gider ya da cihaz beklemede kalır.</p></div></figure>
   <details class="teknik"><summary>Hesabın ara değerleri</summary><div class="tablo" id="ara"></div>
     <p>Su tüketimi stokiyometrik alt sınırdır. Oksijen ve su, hidrojen kütlesinden reaksiyon oranıyla hesaplanır. Isı terimi termonötr gerilime göre yaklaşık bir değerdir. Modelde basınç, katot aşırı gerilimi, kütle taşınımı kaybı, pompa, kurutma, sıkıştırma ve su saflaştırma yok. Bu yüzden gerçek bir tesisin verimi daha düşük olur.</p></details>
@@ -54,7 +54,7 @@
 <section id="gunboyu"><div class="sar">
   <h2>4 · Aynı sistem bütün gün</h2>
   <p class="metin">Yukarıda seçtiğin günün 24 saati, seçtiğin sistemle. Elle değiştirdiğin ışınım ve sıcaklık burada kullanılmaz.</p>
-  <figure class="grafik"><h4>Güç (kW)</h4><div class="cizim" id="g-guc"></div><h4>Hidrojen debisi (g/h)</h4><div class="cizim" id="g-h2"></div>
+  <figure class="grafik"><h3 class="k">Güç (kW)</h3><div class="cizim" id="g-guc"></div><h3 class="k">Hidrojen debisi (g/h)</h3><div class="cizim" id="g-h2"></div>
     <details><summary>Saatlik tablo</summary><div class="tablo" id="g-saatlik"></div></details>
     <div class="uchlu"><p><b>Ne gösteriyor</b> Panelin verdiği güç, elektrolizöre giren güç ve hidrojen.</p><p><b>Sonuç</b> <span id="g-sonuc"></span></p><p><b>Neden önemli</b> Tek bir saat yanıltabilir; boyutlandırma kararı günün ve yılın toplamına bakar.</p></div></figure>
   <div class="tablo" id="g-toplam"></div>

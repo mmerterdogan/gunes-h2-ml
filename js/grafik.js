@@ -42,11 +42,21 @@ function lejant(kap, seriler) {
   kap.append(d);
 }
 
+/** Her grafigin okunabilir karsiligi: ayni sayilar tablo olarak. */
+function tabloAlternatifi({ x, seriler, xAd, yAd, ondalik }, acik) {
+  const d = document.createElement("details");
+  d.open = Boolean(acik);
+  d.innerHTML = `<summary>Grafiği tablo olarak gör (${yAd})</summary><div class="tablo"></div>`;
+  tablo(d.lastChild, [xAd || "Değer", ...seriler.map((q) => ({ v: q.ad, s: true }))],
+    x.map((e, i) => [e, ...seriler.map((q) => ({ v: Number.isFinite(q.y[i]) ? sayi(q.y[i], ondalik) : "·", s: true }))]));
+  return d;
+}
+
 /**
  * Cizgi ya da sutun grafigi.
  * seriler: [{ad, y:[], renk, kesik}], x: [etiket ya da sayi]
  */
-export function xy(kap, { x, seriler, xAd = "", yAd = "", tur = "cizgi", baslik, yukseklik = 300, xAtla = 1, ondalik = 0 }) {
+export function xy(kap, { x, seriler, xAd = "", yAd = "", tur = "cizgi", baslik, yukseklik = 300, xAtla = 1, ondalik = 0, tabloYok = false }) {
   duyarli(kap, () => {
     const G = Math.max(kap.clientWidth, 280), Y = yukseklik, sol = 52, sag = 10, ust = 22, alt = 42;
     const tum = seriler.flatMap((s) => s.y).filter(Number.isFinite);
@@ -84,9 +94,11 @@ export function xy(kap, { x, seriler, xAd = "", yAd = "", tur = "cizgi", baslik,
         });
       }
     });
+    const acik = kap.querySelector(":scope > details")?.open;
     kap.innerHTML = "";
     kap.append(svg);
     lejant(kap, seriler);
+    if (!tabloYok) kap.append(tabloAlternatifi({ x, seriler, xAd, yAd, ondalik }, acik));
   });
 }
 

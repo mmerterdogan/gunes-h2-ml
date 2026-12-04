@@ -27,13 +27,13 @@
 
 <section id="gezgin"><div class="sar">
   <h2>Tahmin gezgini</h2>
-  <div class="secim"><div class="grup" id="sehir" role="group" aria-label="Şehir"></div>
-    <label>Ufuk <select id="ufuk"></select></label>
-    <label>Model <select id="model"></select></label></div>
+  <div class="secim"><div class="grup" id="sehir" role="group" aria-label="Şehir"><button type="button" aria-pressed="true">İstanbul</button><button type="button" aria-pressed="false">Konya</button></div>
+    <label>Ufuk <select id="ufuk"><option value="1">1 saat</option></select></label>
+    <label>Model <select id="model"><option>Hibrit (LightGBM + fizik)</option></select></label></div>
   <div class="secim"><label>Gün <input type="date" id="gun" min="2022-01-01" max="2023-12-31" value="2023-04-15"></label>
-    <div class="grup" id="sure" role="group" aria-label="Süre"></div>
+    <div class="grup" id="sure" role="group" aria-label="Süre"><button type="button" aria-pressed="true">1 gün</button><button type="button" aria-pressed="false">7 gün</button></div>
     <div class="grup" role="group" aria-label="Gez"><button type="button" id="onceki">Önceki</button><button type="button" id="sonraki">Sonraki</button><button type="button" id="enkotu">Modelin en kötü günü</button><button type="button" id="eniyi">Referansı en çok geçtiği gün</button></div></div>
-  <figure class="grafik"><h4 id="baslik">Tahmin ve fizik hedefi</h4><div class="cizim" id="g-tahmin" data-yukleniyor></div>
+  <figure class="grafik"><h3 class="k" id="baslik">Tahmin ve fizik hedefi</h3><div class="cizim" id="g-tahmin" data-yukleniyor></div>
     <div class="uchlu"><p><b>Ne gösteriyor</b> Her saat için, ufuk kadar önceden verilmiş tahmin ile o saatte fizik modelinin hesapladığı debi. Gece değeri sıfırdır. Çizgideki boşluk eksik uydu verisidir.</p><p><b>Sonuç</b> <span id="sonuc-metin"></span></p><p><b>Neden önemli</b> Ortalama skor iyi görünse de tek tek günlerde sapma büyük olabilir.</p></div></figure>
   <h3>Hata tablosu</h3>
   <p class="metin">Yalnız gündüz saatleri, g/h. Yıl sütunu seçili günün yılına aittir; <a href="yontem.html#sonuclar">yöntem sayfasındaki</a> değerler iki yılı birlikte kapsar.</p>
@@ -45,7 +45,7 @@
   <p class="metin">Seçili günde bir hedef saat belirle. Modelin tahmin verdiği anda neyi bildiğini ve sonradan ne olduğunu gör.</p>
   <div class="iki"><div><label for="hedef">Hedef saat (yerel): <strong id="hedef-v">…</strong></label><input type="range" id="hedef" min="0" max="23" step="1" value="13"></div></div>
   <p class="not h2" id="tek-metin" aria-live="polite"></p>
-  <figure class="grafik"><h4>Önceki 24 saat ve hedef</h4><div class="cizim" id="g-gecmis"></div>
+  <figure class="grafik"><h3 class="k">Önceki 24 saat ve hedef</h3><div class="cizim" id="g-gecmis"></div>
     <div class="uchlu"><p><b>Ne gösteriyor</b> Mavi çizgi tahmin anına kadar bilinen debi, kesik çizgi sonrasında gerçekleşen (model görmedi). Büyük nokta modelin hedef saat için dediği.</p><p><b>Sonuç</b> <span id="gecmis-sonuc"></span></p><p><b>Neden önemli</b> Ufuk büyüdükçe bilinen ile hedef arasındaki boşlukta hava değişebilir.</p></div></figure>
   <p class="metin">Model yalnız bu debiyi görmez; ışınım, sıcaklık, rüzgâr, berraklık geçmişi ve hedef saatin güneş konumu da girdidir. Tam liste <a href="yontem.html#hat">yöntem sayfasında</a>.</p>
 </div></section>

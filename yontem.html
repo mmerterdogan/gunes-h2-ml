@@ -72,31 +72,31 @@
     <label>Saatler <select id="s-kume"><option value="gunduz">Gündüz</option><option value="uretim">Yalnız üretim olan</option><option value="tum">Tümü (gece dahil)</option></select></label>
   </div>
 
-  <figure class="grafik"><h4>Yöntemlerin karşılaştırması</h4>
+  <figure class="grafik"><h3 class="k">Yöntemlerin karşılaştırması</h3>
     <div id="g-merdiven" data-yukleniyor></div>
     <p id="g-merdiven-not"></p>
     <details><summary>Tablo olarak tüm ölçütler</summary><div class="tablo" id="t-merdiven"></div></details>
     <div class="uchlu"><p><b>Ne gösteriyor</b> Gri çubuklar ML içermeyen referanslar, yeşiller ML modelleri.</p><p><b>Sonuç</b> En iyi referansla ML modelleri birbirine yakın. Gece dahil edildiğinde hata küçülür ve R² yükselir, model daha iyi olmadan.</p><p><b>Neden önemli</b> Hangi saatlerin sayıldığını söylemeyen bir skor kıyaslanamaz.</p></div>
   </figure>
 
-  <figure class="grafik"><h4>Ufka göre kazanç (skill) ve güven aralığı</h4>
+  <figure class="grafik"><h3 class="k">Ufka göre kazanç (skill) ve güven aralığı</h3>
     <div id="g-skill"></div>
     <div class="uchlu"><p><b>Ne gösteriyor</b> Walk-forward ile seçilen ML modelinin en iyi referansa göre MAE azalması, %95 aralıkla. Çizgi sıfırı keserse kazanç kanıtlanmış değil.</p><p><b>Sonuç</b> Kazanç orta ufuklarda en belirgin, 24 saatte en zayıf.</p><p><b>Neden önemli</b> ML'in nerede işe yaradığını, nerede yaramadığını ayırır.</p></div>
   </figure>
 
-  <figure class="grafik"><h4>Hata dağılımı</h4>
+  <figure class="grafik"><h3 class="k">Hata dağılımı</h3>
     <div class="cizim" id="g-hist" data-yukleniyor></div>
     <div class="uchlu"><p><b>Ne gösteriyor</b> Gündüz saatlerinde tahmin eksi gerçek farkının (residual) dağılımı. Sıfırın sağı fazla tahmin.</p><p><b>Sonuç</b> Saatlerin çoğunda hata küçük, uzun kuyruklar beklenmedik bulut ve açılmalardan geliyor.</p><p><b>Neden önemli</b> Ortalama hata, tek tek saatlerde çok daha büyük sapmalar olabileceğini gizler.</p></div>
   </figure>
 
-  <figure class="grafik"><h4>Mevsim, gökyüzü ve günün saati</h4>
+  <figure class="grafik"><h3 class="k">Mevsim, gökyüzü ve günün saati</h3>
     <div class="secim"><div class="grup" id="s-kirilim" role="group" aria-label="Kırılım"></div></div>
     <div class="cizim" id="g-kirilim"></div>
     <details><summary>Tablo olarak</summary><div class="tablo" id="t-kirilim"></div></details>
     <div class="uchlu"><p><b>Ne gösteriyor</b> Seçilen ML modeli ile en iyi referansın MAE değeri, koşullara ayrılmış. Gökyüzü sınıfı hedef saatte gerçekleşen berraklığa göre (kapalı kt &lt; 0,4, açık kt &gt; 0,8).</p><p><b>Sonuç</b> Açık havada ve yazın hata düşük, kışın ve bulutlu saatlerde yüksek.</p><p><b>Neden önemli</b> Tahminin en çok gerektiği değişken saatler en zor olanlar.</p></div>
   </figure>
 
-  <figure class="grafik"><h4>Model neye bakıyor? (permutation importance)</h4>
+  <figure class="grafik"><h3 class="k">Model neye bakıyor? (permutation importance)</h3>
     <div id="g-onem"></div><p id="g-onem-not"></p>
     <div class="uchlu"><p><b>Ne gösteriyor</b> Test verisinde bir öznitelik karıştırıldığında LightGBM modelinin MAE değeri kaç g/h büyüyor.</p><p><b>Sonuç</b> Gösterilen her durumda ilk sırada hedef saatin berrak gök zarfı var. Arkasından, şehre ve ufka göre, güncel ışınım, berraklık, zarf debisi ya da güneş yüksekliği geliyor.</p><p><b>Neden önemli</b> Model astronomik beklentiyi güncel bulutlulukla birleştiriyor. İlişkili özniteliklerde önem paylaşılır, bu sıralama nedensellik göstermez.</p></div>
   </figure>
@@ -116,7 +116,7 @@
 
 <section id="sehirler"><div class="sar">
   <h2>İstanbul ve Konya</h2>
-  <figure class="grafik"><h4>Aylık ortalama hidrojen üretimi (2015-2023)</h4>
+  <figure class="grafik"><h3 class="k">Aylık ortalama hidrojen üretimi (2015-2023)</h3>
     <div class="cizim" id="g-aylik" data-yukleniyor></div>
     <div class="uchlu"><p><b>Ne gösteriyor</b> Aynı sistemin iki şehirde ay ay ürettiği hidrojen (model).</p><p><b>Sonuç</b> Yıl toplamında Konya daha fazla üretiyor; fark kışın belirgin, haziranda iki şehir neredeyse eşit.</p><p><b>Neden önemli</b> Depo ve tüketim planı mevsime göre değişmek zorunda.</p></div>
   </figure>

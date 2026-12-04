@@ -18,11 +18,12 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{font:17px/1.65 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--zemin);color:var(--yazi);overflow-wrap:break-word}
-h1,h2,h3,h4{font-family:Georgia,"Times New Roman",serif;line-height:1.2;font-weight:700}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.2;font-weight:700}
 h1{font-size:clamp(30px,5.4vw,52px);margin:10px 0 18px}
 h2{font-size:clamp(25px,3.6vw,34px);margin-bottom:14px}
 h3{font-size:21px;margin:34px 0 10px}
-h4{font-size:17px;margin:18px 0 6px}
+h3.k,h2.k{font-size:17px;margin:18px 0 6px}
+#hat-liste[data-yukleniyor]{min-height:540px}
 p,ul,ol,.tablo,figure,details,.formul{margin-bottom:16px}
 ul,ol{padding-left:22px}li{margin-bottom:5px}
 a{color:var(--su)}
@@ -60,7 +61,7 @@ section+section{border-top:1px solid var(--cizgi);margin-top:30px}
 
 .uc{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 26px;margin:22px 0}
 .uc>div{border-top:3px solid var(--cizgi);padding-top:10px}
-.uc>div h4{margin-top:0}
+.uc>div .k{margin-top:0}
 .uc.dort{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 .not{border-left:4px solid var(--gunes-d);padding:2px 0 2px 16px;margin:18px 0}
 .not.uyari{border-color:var(--uyari)}
@@ -81,7 +82,7 @@ td.s,th.s{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 tr.vurgu td{font-weight:700}
 
 figure.grafik{background:var(--kart);border:1px solid var(--cizgi);border-radius:6px;padding:16px}
-figure.grafik h4{margin-top:0}
+figure.grafik h3.k:first-child{margin-top:0}
 .cizim svg{display:block;width:100%;height:auto;overflow:visible}
 .cizim svg text{font:12.5px "Segoe UI",system-ui,sans-serif;fill:var(--soluk)}
 .lejant{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13.5px;margin-top:8px}
@@ -91,6 +92,7 @@ figure.grafik h4{margin-top:0}
 .uchlu p{padding-left:132px}
 .uchlu b{float:left;width:132px;margin-left:-132px;color:var(--soluk);font-weight:600}
 figure.grafik details{margin:10px 0 0}
+.cizim details{margin:10px 0 0}.cizim details .tablo{max-height:320px;overflow:auto}
 .cubuk{display:grid;grid-template-columns:minmax(150px,230px) 1fr 86px;gap:10px;align-items:center;padding:5px 0;font-size:14.5px}
 .cubuk .yol{background:var(--panel);height:16px;position:relative}
 .cubuk .dolu{position:absolute;top:0;bottom:0;background:var(--s1)}

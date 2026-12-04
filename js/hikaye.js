@@ -30,7 +30,7 @@ function zincir() {
   const sec = (i) => {
     $("zincir-sema").querySelectorAll("[data-i]").forEach((g) => g.setAttribute("aria-pressed", String(+g.dataset.i === i)));
     const [, ne, nasil, gorev, gc, etki] = ZINCIR[i];
-    $("zincir-panel").innerHTML = `<h4>${ne}</h4><dl><dt>Nasıl çalışır</dt><dd>${nasil}</dd><dt>Görevi</dt><dd>${gorev}</dd><dt>Girdi → çıktı</dt><dd>${gc}</dd><dt>Performansa etkisi</dt><dd>${etki}</dd></dl>`;
+    $("zincir-panel").innerHTML = `<h3 class="k">${ne}</h3><dl><dt>Nasıl çalışır</dt><dd>${nasil}</dd><dt>Görevi</dt><dd>${gorev}</dd><dt>Girdi → çıktı</dt><dd>${gc}</dd><dt>Performansa etkisi</dt><dd>${etki}</dd></dl>`;
   };
   $("zincir-sema").querySelectorAll("[data-i]").forEach((g) => {
     g.addEventListener("click", () => sec(+g.dataset.i));
