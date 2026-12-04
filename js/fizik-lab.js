@@ -27,6 +27,7 @@ async function yukle() {
 }
 
 function veridenAl() {
+  if (!hava) return; // ilk veri henuz gelmedi
   const v = saatlik(deger("saat"));
   $("G").value = v.G;
   $("T").value = v.T;
@@ -36,6 +37,7 @@ function veridenAl() {
 }
 
 function ciz() {
+  if (!hava) return; // ilk veri henuz gelmedi
   const p = sistem();
   const G = deger("G"), T = deger("T");
   const r = hesapla(G, T, p);
@@ -88,6 +90,7 @@ function ciz() {
 }
 
 function gunBoyu() {
+  if (!hava) return; // ilk veri henuz gelmedi
   const p = sistem();
   const saatler = Array.from({ length: 24 }, (_, h) => ({ h, ...saatlik(h) }));
   const r = saatler.map((v) => hesapla(v.G, v.T, p));

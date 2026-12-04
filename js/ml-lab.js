@@ -45,7 +45,11 @@ function olcut(ad, saatler) {
   return { n, mae: mae / n, bias: bias / n };
 }
 
+// veri yuklenirken (sehir ya da ufuk degisince model bosalir) cizim beklenir; yukle() bitince cizer
+const hazir = () => D && model;
+
 function ciz() {
+  if (!hazir()) return;
   const g0 = ilkGun();
   const idx = Array.from({ length: sure * 24 }, (_, k) => utcSira(g0, k));
   const x = idx.map((_, k) => (sure === 1 ? ikiHane(k % 24) : `${gunMetni(D.yil, g0 + Math.floor(k / 24)).slice(8)} ${ikiHane(k % 24)}`));
@@ -75,6 +79,7 @@ function ciz() {
 }
 
 function tek() {
+  if (!hazir()) return;
   const g0 = ilkGun(), h = +$("hedef").value;
   const i = utcSira(g0, h), t = i - ufuk;
   $("hedef-v").textContent = `${ikiHane(h)}.00`;
@@ -105,6 +110,7 @@ function tek() {
 
 /** Yilin her yerel gunu icin puan hesaplayip en yuksegine gider. */
 function ara(puan) {
+  if (!hazir()) return;
   const gunler = new Map();
   D.gunduz.forEach((i) => {
     const g = Math.floor((i + FARK) / 24);
