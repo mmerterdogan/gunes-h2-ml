@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yöntem ve sonuçlar · Güneşten hidrojen tahmini</title>
+<meta name="description" content="Veri, fizik modeli, öznitelikler, walk-forward doğrulama, referans yöntemler ve 2022-2023 test sonuçları.">
+<link rel="stylesheet" href="css/stil.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23f2a900'/><text x='16' y='21' font-size='13' text-anchor='middle' font-family='Georgia' fill='%2314213d'>H2</text></svg>">
+</head>
+<body>
+<a class="atla" href="#icerik">İçeriğe geç</a>
+<header class="ust">
+  <div class="sar">
+    <nav aria-label="Sayfalar"><a href="index.html">Hikâye</a><a href="yontem.html" aria-current="page">Yöntem ve sonuçlar</a><a href="kaynaklar.html">Kaynaklar ve sözlük</a></nav>
+    <button id="tema" type="button">Tema</button>
+  </div>
+  <div id="ilerleme"></div>
+</header>
+
+<main id="icerik">
+<div class="giris"><div class="sar">
+  <div class="etiket">Teknik görünüm</div>
+  <h1>Yöntem ve sonuçlar</h1>
+  <p class="buyuk">Sonuç sayılarının tamamı Python çıktısından üretilen veri dosyalarından okunur.</p>
+  <p><a class="dugme ikincil" href="#hat">İş akışı</a><a class="dugme ikincil" href="#fizik">Denklemler</a><a class="dugme ikincil" href="#sonuclar">Sonuçlar</a><a class="dugme ikincil" href="#sehirler">İki şehir</a><a class="dugme ikincil" href="#sinir">Kısıtlar</a></p>
+</div></div>
+
+<section id="hat"><div class="sar">
+  <h2>İş akışı</h2>
+  <p class="metin">Her aşamayı açarak nedenini, yöntemini, girdi ve çıktısını, varsayımını ve hata kaynağını görebilirsin.</p>
+  <div id="hat-liste" data-yukleniyor></div>
+</div></section>
+
+<section id="fizik"><div class="sar">
+  <h2>Fizik modeli</h2>
+  <p class="formul">T<sub>modül</sub> = T<sub>hava</sub> + (NOCT − 20)/800 · G<br>P<sub>PV</sub> = P<sub>tepe</sub> · G/1000 · [1 + γ(T<sub>modül</sub> − 25)] · η<sub>sistem</sub></p>
+  <p class="formul">P<sub>stack</sub> = min(η<sub>DC</sub>·P<sub>PV</sub>, P<sub>nom</sub>), minimum yükün altında 0<br>T<sub>stack,hedef</sub> = T<sub>hava</sub> + (60 − T<sub>hava</sub>) · P<sub>stack</sub>/P<sub>nom</sub> (birinci derece gecikme)</p>
+  <p class="formul">V = 1,229 − 0,9·10⁻³(T − 25) + (RT/αzF)·asinh(j/2j₀) + j·R(T, yaş)<br>N · V(I) · I = P<sub>stack</sub> (I ikiye bölme ile çözülür)</p>
+  <p class="formul">η<sub>F</sub> = η<sub>maks</sub>·j²/(f + j²)  ·  ṁ = η<sub>F</sub>·N·I/(2F)·M<sub>H₂</sub>·3600</p>
+  <div class="tablo" id="param" data-yukleniyor></div>
+  <p class="not">"Temsili" işaretli değerler PEM literatüründe görülen büyüklük mertebesindedir. Belirli bir cihaza uydurulmadı, tek tek kaynaklandırılmadı ve deneysel veriyle karşılaştırılmadı.</p>
+  <h3>Nominal nokta</h3>
+  <div class="tablo" id="nominal"></div>
+  <h3>PV modelinin PVGIS ile çapraz kontrolü</h3>
+  <div class="tablo" id="pv"></div>
+  <p class="metin">PVGIS kendi güç hesabını %14 kayıpla veriyor, bu model %10 kayıp varsayıyor. Bu fark enerji farkının bir bölümünü açıklıyor. Kalan kısmın nedeni doğrulanmadı.</p>
+</div></section>
+
+<section id="metrikler"><div class="sar">
+  <h2>Ölçütler ne anlama geliyor?</h2>
+  <div class="tablo"><table>
+    <thead><tr><th>Ölçüt</th><th>Hesap</th><th>Okuma</th></tr></thead>
+    <tbody>
+      <tr><td><strong>MAE</strong></td><td>ort |tahmin − gerçek|</td><td>g/h. "Tipik olarak bu kadar şaşıyor." Küçük iyi. Model seçimi bununla yapıldı.</td></tr>
+      <tr><td><strong>RMSE</strong></td><td>√ort (tahmin − gerçek)²</td><td>g/h. Büyük hataları ağır cezalandırır.</td></tr>
+      <tr><td><strong>nMAE</strong></td><td>MAE / nominal debi</td><td>Yüzde. Farklı büyüklükteki sistemleri kıyaslamaya yarar. MAPE kullanılmadı, çünkü gerçek değer sık sık sıfır.</td></tr>
+      <tr><td><strong>R²</strong></td><td>1 − Σhata² / Σ(gerçek − ortalama)²</td><td>1 kusursuz, 0 hep ortalamayı söylemek kadar, negatif ondan kötü. Doğruluk yüzdesi değildir.</td></tr>
+      <tr><td><strong>Bias</strong></td><td>ort (tahmin − gerçek)</td><td>Sistematik fazla ya da eksik tahmin.</td></tr>
+      <tr><td><strong>Skill</strong></td><td>1 − MAE<sub>model</sub>/MAE<sub>referans</sub></td><td>Referansa göre hata azalması. Güven aralığı gün bloklu bootstrap ile.</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section id="sonuclar"><div class="sar">
+  <h2>Test sonuçları</h2>
+  <p class="metin">Test yılları hiçbir seçimde kullanılmadı. Aşağıdaki seçimler tüm bölümü etkiler.</p>
+  <div class="secim">
+    <div class="grup" id="s-sehir" role="group" aria-label="Şehir"></div>
+    <label>Ufuk <select id="s-ufuk"></select></label>
+    <label>Ölçüt <select id="s-olcut"><option>MAE</option><option>RMSE</option><option>nMAE</option><option>R2</option></select></label>
+    <label>Saatler <select id="s-kume"><option value="gunduz">Gündüz</option><option value="uretim">Yalnız üretim olan</option><option value="tum">Tümü (gece dahil)</option></select></label>
+  </div>
+
+  <figure class="grafik"><h4>Yöntemlerin karşılaştırması</h4>
+    <div id="g-merdiven" data-yukleniyor></div>
+    <p id="g-merdiven-not"></p>
+    <details><summary>Tablo olarak tüm ölçütler</summary><div class="tablo" id="t-merdiven"></div></details>
+    <div class="uchlu"><p><b>Ne gösteriyor</b> Gri çubuklar ML içermeyen referanslar, yeşiller ML modelleri.</p><p><b>Sonuç</b> En iyi referansla ML modelleri birbirine yakın. Gece dahil edildiğinde hata küçülür ve R² yükselir, model daha iyi olmadan.</p><p><b>Neden önemli</b> Hangi saatlerin sayıldığını söylemeyen bir skor kıyaslanamaz.</p></div>
+  </figure>
+
+  <figure class="grafik"><h4>Ufka göre kazanç (skill) ve güven aralığı</h4>
+    <div id="g-skill"></div>
+    <div class="uchlu"><p><b>Ne gösteriyor</b> Walk-forward ile seçilen ML modelinin en iyi referansa göre MAE azalması, %95 aralıkla. Çizgi sıfırı keserse kazanç kanıtlanmış değil.</p><p><b>Sonuç</b> Kazanç orta ufuklarda en belirgin, 24 saatte en zayıf.</p><p><b>Neden önemli</b> ML'in nerede işe yaradığını, nerede yaramadığını ayırır.</p></div>
+  </figure>
+
+  <figure class="grafik"><h4>Hata dağılımı</h4>
+    <div class="cizim" id="g-hist" data-yukleniyor></div>
+    <div class="uchlu"><p><b>Ne gösteriyor</b> Gündüz saatlerinde tahmin eksi gerçek farkının (residual) dağılımı. Sıfırın sağı fazla tahmin.</p><p><b>Sonuç</b> Saatlerin çoğunda hata küçük, uzun kuyruklar beklenmedik bulut ve açılmalardan geliyor.</p><p><b>Neden önemli</b> Ortalama hata, tek tek saatlerde çok daha büyük sapmalar olabileceğini gizler.</p></div>
+  </figure>
+
+  <figure class="grafik"><h4>Mevsim, gökyüzü ve günün saati</h4>
+    <div class="secim"><div class="grup" id="s-kirilim" role="group" aria-label="Kırılım"></div></div>
+    <div class="cizim" id="g-kirilim"></div>
+    <details><summary>Tablo olarak</summary><div class="tablo" id="t-kirilim"></div></details>
+    <div class="uchlu"><p><b>Ne gösteriyor</b> Seçilen ML modeli ile en iyi referansın MAE değeri, koşullara ayrılmış. Gökyüzü sınıfı hedef saatte gerçekleşen berraklığa göre (kapalı kt &lt; 0,4, açık kt &gt; 0,8).</p><p><b>Sonuç</b> Açık havada ve yazın hata düşük, kışın ve bulutlu saatlerde yüksek.</p><p><b>Neden önemli</b> Tahminin en çok gerektiği değişken saatler en zor olanlar.</p></div>
+  </figure>
+
+  <figure class="grafik"><h4>Model neye bakıyor? (permutation importance)</h4>
+    <div id="g-onem"></div><p id="g-onem-not"></p>
+    <div class="uchlu"><p><b>Ne gösteriyor</b> Test verisinde bir öznitelik karıştırıldığında LightGBM modelinin MAE değeri kaç g/h büyüyor.</p><p><b>Sonuç</b> Gösterilen her durumda ilk sırada hedef saatin berrak gök zarfı var. Arkasından, şehre ve ufka göre, güncel ışınım, berraklık, zarf debisi ya da güneş yüksekliği geliyor.</p><p><b>Neden önemli</b> Model astronomik beklentiyi güncel bulutlulukla birleştiriyor. İlişkili özniteliklerde önem paylaşılır, bu sıralama nedensellik göstermez.</p></div>
+  </figure>
+
+  <h3>Hiperparametre seçimi</h3>
+  <p class="metin">Her model için küçük bir ızgara, 2018-2021 yıllarında walk-forward ortalama MAE ile tarandı. Random Forest ve Extra Trees yalnız 1 ve 24 saatte ayarlandı; 3 ve 6 saat 1 saatin, 12 saat 24 saatin ayarını kullanır.</p>
+  <details><summary>Seçilen ayarlar ve doğrulama hataları (seçili şehir ve ufuk)</summary><div class="tablo" id="t-cv"></div></details>
+
+  <h3>Senaryo A: vekil model (tahmin değil)</h3>
+  <p class="metin">Aynı andaki ışınımdan aynı andaki debiyi hesaplamak bir tahmin problemi değildir. Yüksek skor modelin iyiliğini değil işin kolaylığını gösterir.</p>
+  <div class="tablo" id="t-a"></div>
+
+  <h3>Duyarlılık: stack yaşlanması</h3>
+  <p class="metin">Ana hedefte stack yaşı her yıl sıfırlanır. Aşağıda 19 yıl boyunca hiç yenilenmeyen bir stack ile 1 saatlik sonuçlar var. Hedef farklı olduğu için ana tabloyla doğrudan kıyaslanmaz.</p>
+  <div class="tablo" id="t-d"></div>
+</div></section>
+
+<section id="sehirler"><div class="sar">
+  <h2>İstanbul ve Konya</h2>
+  <figure class="grafik"><h4>Aylık ortalama hidrojen üretimi (2015-2023)</h4>
+    <div class="cizim" id="g-aylik" data-yukleniyor></div>
+    <div class="uchlu"><p><b>Ne gösteriyor</b> Aynı sistemin iki şehirde ay ay ürettiği hidrojen (model).</p><p><b>Sonuç</b> Yıl toplamında Konya daha fazla üretiyor; fark kışın belirgin, haziranda iki şehir neredeyse eşit.</p><p><b>Neden önemli</b> Depo ve tüketim planı mevsime göre değişmek zorunda.</p></div>
+  </figure>
+  <h3>Yıllık denge, test yılları ortalaması</h3>
+  <div class="tablo" id="t-yillik"></div>
+  <p class="metin" id="isinim-metin"></p>
+  <h3>Bir şehirde eğit, diğerinde dene</h3>
+  <p class="metin">LightGBM kaynak şehirde eğitilip hedef şehrin test yıllarında denendi. Berrak gök zarfı hedef şehrin kendi geçmişinden geliyor. Sistem aynı, bu yüzden bu yalnız coğrafi genellemeyi sınar; farklı panel ya da elektrolizör boyutlarına genellemeyi göstermez.</p>
+  <div class="tablo" id="t-transfer"></div>
+</div></section>
+
+<section id="sinir"><div class="sar metin">
+  <h2>Geçerlilik sınırları</h2>
+  <ul>
+    <li><strong>Sentetik hedef.</strong> Hidrojen debisi fizik modeli, degradasyon ve %2 ölçüm gürültüsüyle üretildi. Deneysel doğrulama yok.</li>
+    <li><strong>Uydu verisi.</strong> PVGIS-SARAH3 yer ölçümü değil. Şehir başına yaklaşık 440 saatlik eksik uydu gözlemi geçmiş değerlerden dolduruldu ve bu saatler hedef olarak kullanılmadı.</li>
+    <li><strong>Hava tahmini yok.</strong> Sayısal hava tahmini girdisi denenmedi.</li>
+    <li><strong>Güven aralıkları</strong> gün bloklarıyla hesaplandı; günler arası bağımlılığı hesaba katmaz.</li>
+    <li><strong>Test teması.</strong> Tam koşudan önce kod kontrolü sırasında 1 saatlik test sonuçları bir kez görüldü. Sonrasında eksik uydu saatleri hatası bulunup düzeltildi ve koşu yinelendi. Model, ızgara ve fizik parametreleri test sonucuna göre değiştirilmedi.</li>
+    <li><strong>Belirsizlik tahmini yok.</strong> Modeller tek bir değer verir, tahmin aralığı üretmez.</li>
+  </ul>
+  <h3>İlk sürümden farkı</h3>
+  <p>İlk sürüm tek yıllık veriyle çalışıyordu. İçindeki bir referans yöntem hatalıydı ve güçlü bir referans eksikti; bu yüzden makine öğrenmesinin kazancı olduğundan büyük görünüyordu. O sayılar bu sürümle doğrudan kıyaslanamaz.</p>
+</div></section>
+</main>
+<footer><div class="sar">Muhammed Mert Erdoğan · İstanbul Üniversitesi-Cerrahpaşa, Makine Mühendisliği · 2026</div></footer>
+<script type="module" src="js/yontem.js"></script>
+</body>
+</html>

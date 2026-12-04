@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaynaklar ve sözlük · Güneşten hidrojen tahmini</title>
+<meta name="description" content="Doğrulanmış literatür ve patent kayıtları, veri ve yazılım kaynakları, terim sözlüğü.">
+<link rel="stylesheet" href="css/stil.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23f2a900'/><text x='16' y='21' font-size='13' text-anchor='middle' font-family='Georgia' fill='%2314213d'>H2</text></svg>">
+</head>
+<body>
+<a class="atla" href="#icerik">İçeriğe geç</a>
+<header class="ust">
+  <div class="sar">
+    <nav aria-label="Sayfalar"><a href="index.html">Hikâye</a><a href="yontem.html">Yöntem ve sonuçlar</a><a href="kaynaklar.html" aria-current="page">Kaynaklar ve sözlük</a></nav>
+    <button id="tema" type="button">Tema</button>
+  </div>
+  <div id="ilerleme"></div>
+</header>
+
+<main id="icerik">
+<div class="giris"><div class="sar">
+  <div class="etiket">Dayanaklar</div>
+  <h1>Kaynaklar ve sözlük</h1>
+  <p class="buyuk">Kayıtlar 4 Aralık 2026'da Crossref, arXiv ve Google Patents üzerinden kontrol edildi. Her satırda neyin okunabildiği yazılı. Bu sistematik bir derleme değil, sınırlı bir taramadır.</p>
+</div></div>
+
+<section id="ozetli"><div class="sar">
+  <h2>Özeti okunan çalışmalar</h2>
+  <div class="tablo"><table>
+    <thead><tr><th>Çalışma</th><th>Amaç ve yöntem</th><th>Veri, tahmin edilen, ufuk</th><th>Bildirilen sonuç ve kısıt</th><th>Bu projeyle ilişkisi</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://doi.org/10.1016/j.seta.2026.104864">Hamed, Dalle Ave, Swartz (2026)</a>, Sustainable Energy Technologies and Assessments</td><td>Şebekeye bağlı çoklu PEM elektrolizörün çizelgelenmesi; MILP, kayan ufuk, SARIMA tahmini</td><td>Elektrik fiyatı tahmini</td><td>Kusursuz öngörü altında uyarlanan çizelge, sabit çizelgeye göre kârı %25 artırıyor. Fiyat tepelerinin zamanlaması ortalama hatadan etkili.</td><td>Tahminin karara nasıl girdiğine örnek. Güneş üretimi tahmini değil.</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2609.11933">Valiyev (2026)</a>, arXiv ön baskı</td><td>Hidrojen tedarik zinciri kontrolü: kural tabanlı, MPC, tahminli ve tahminsiz pekiştirmeli öğrenme</td><td>Benzetim</td><td>En yüksek ekonomik başarı MPC'de. Tahmin eklenen pekiştirmeli öğrenme her zaman daha iyi değil.</td><td>Tahmin doğruluğunun kendiliğinden değer üretmediğini hatırlatıyor. Hakemli değil.</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2605.19107">Chen ve ark. (2026)</a>, arXiv ön baskı</td><td>PEM elektrolizör sağlık izleme; transformer</td><td>Deney hücreleri, en çok 478 saat; polarizasyon eğrisi geri kurma</td><td>Standart transformer'a göre 10 kat düşük MSE. Kavram kanıtı.</td><td>Deneysel veriyle yapılabilecek bir sonraki adıma örnek.</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2507.02887">Polo-Molina ve ark. (2025)</a>, arXiv ön baskı</td><td>Membran bozunumu; fizik bilgili sinir ağı</td><td>Gürültülü, sınırlı veri; hücre gerilimi ve membran incelmesi</td><td>Uzun dönem dinamiği yakaladığı bildiriliyor.</td><td>Buradaki doğrusal degradasyon varsayımının daha gelişmiş alternatifi.</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section id="kunye"><div class="sar">
+  <h2>Yalnız künyesi doğrulanan çalışmalar</h2>
+  <p class="metin">Bu makalelerin özetine açık servislerden ulaşılamadı. Bu yüzden yöntem ve sonuçları hakkında burada iddia yok; konu bilgisi başlıktan geliyor.</p>
+  <ul>
+    <li>Ozdemir, S. N., Pektezel, O. (2024). <a href="https://doi.org/10.1016/j.fuel.2024.132853">Performance prediction of experimental PEM electrolyzer using machine learning algorithms</a>. <em>Fuel</em>, 378, 132853.</li>
+    <li>Shomope, I., Al-Othman, A., Tawalbeh, M., Alshraideh, H., Almomani, F. (2025). <a href="https://doi.org/10.1016/j.compchemeng.2024.108954">Machine learning in PEM water electrolysis: A study of hydrogen production and operating parameters</a>. <em>Computers &amp; Chemical Engineering</em>.</li>
+    <li>Urhan, B. B., Erdoğmuş, A., Dokuz, A. Ş., Gökçek, M. (2025). <a href="https://doi.org/10.1016/j.ijhydene.2025.01.017">Predicting green hydrogen production using electrolyzers driven by photovoltaic panels and wind turbines based on machine learning techniques</a>. <em>International Journal of Hydrogen Energy</em>, 101, 1421-1438.</li>
+    <li>Salari, A., Shakibi, H., Habibi, A., Hakkaki-Fard, A. (2023). <a href="https://doi.org/10.1016/j.enconman.2023.116876">Optimization of a solar-based PEM methanol/water electrolyzer using machine learning and animal-inspired algorithms</a>. <em>Energy Conversion and Management</em>.</li>
+    <li>Salari, A., Shakibi, H., Soleimanzade, M. A., Sadrzadeh, M., Hakkaki-Fard, A. (2023). <a href="https://doi.org/10.1016/j.renene.2023.119626">Application of machine learning in evaluating and optimizing the hydrogen production performance of a solar-based electrolyzer system</a>. <em>Renewable Energy</em>.</li>
+    <li>Maghfuri, A. M., Kuku, M. (2025). <a href="https://doi.org/10.1016/j.applthermaleng.2025.126923">Optimized hydrogen production through machine learning: comparative analysis of electrolyzer technologies using hybrid renewable energy</a>. <em>Applied Thermal Engineering</em>.</li>
+    <li>Liu, X. ve ark. (2025). <a href="https://doi.org/10.1016/j.ijhydene.2025.150301">Research on multi-time scale optimization strategy for PV-electrolyzers hydrogen production system based on MPC</a>. <em>International Journal of Hydrogen Energy</em>.</li>
+  </ul>
+</div></section>
+
+<section id="patent"><div class="sar">
+  <h2>Patentler</h2>
+  <p class="metin">Bilgiler patent sayfalarındaki başlık, buluş sahibi, tarih ve özetten alındı. İstemler incelenmedi; hukuki bir özgünlük ya da serbestlik değerlendirmesi değildir.</p>
+  <div class="tablo"><table>
+    <thead><tr><th>Numara</th><th>Buluş / başvuru sahibi</th><th>Teknoloji ve problem</th><th>Özette öne çıkan yenilik</th><th>Bu projeyle ilişkisi</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://patents.google.com/patent/US12712480B1/en">US12712480B1</a><br>(yayın 2026)</td><td>Henry H. Perritt, Jr.</td><td>Tersinir katı oksit hücreli (rSOC) güneş enerjisi depolama</td><td>LSTM ile 72 saat ileriyi öngörüp beş çalışma modu arasından seçen kontrol</td><td>ML ile elektrokimyasal sistem kontrolünü birlikte ele alıyor. Teknoloji (rSOC) ve amaç (mod seçimi) farklı.</td></tr>
+      <tr><td><a href="https://patents.google.com/patent/US10214821B2/en">US10214821B2</a><br><a href="https://patents.google.com/patent/WO2013177700A1/en">WO2013177700A1</a></td><td>Joos, Cargnelli · Hydrogenics</td><td>Enerji sistemi içinde elektrolizör; şebeke hizmeti ve depolama</td><td>Belirtilen güç tüketimi talimatlarına göre çalıştırma, hidrojeni doğal gaz sistemine verme</td><td>Değişken güçle çalıştırma bağlamı. Özette üretim tahmini yok.</td></tr>
+      <tr><td><a href="https://patents.google.com/patent/US11268201B2/en">US11268201B2</a></td><td>Joos, Cargnelli · Hydrogenics</td><td>Aynı aile</td><td>Hızlı değişen güçte ya da belirli bir güç tüketiminde çalışacak yapılandırma</td><td>Aynı.</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section id="bosluk"><div class="sar metin">
+  <h2>Bu projenin katkısı hakkında</h2>
+  <p>Bu sınırlı tarama özgünlük iddiasını desteklemeye yetmiyor, böyle bir iddia da yok. Projenin yaptığı şu: açık bir veri kaynağı üzerinde, makine öğrenmesini güçlü referans yöntemlerle aynı koşullarda karşılaştırmak ve sonucu kısıtlarıyla yayımlamak.</p>
+  <h3>Yöntem ve veri kaynakları</h3>
+  <ul>
+    <li>Yang, D. (2019). <a href="https://doi.org/10.1016/j.solener.2019.10.006">Making reference solar forecasts with climatology, persistence, and their optimal convex combination</a>. <em>Solar Energy</em>, 193, 981-985. (Karışım referansının dayandığı fikir. Buradaki ağırlık eğitim verisinde hatayı en aza indirerek seçildi.)</li>
+    <li>Murphy, A. H. (1992). <a href="https://doi.org/10.1175/1520-0434(1992)007%3C0692:CPATLC%3E2.0.CO;2">Climatology, persistence, and their linear combination as standards of reference in skill scores</a>. <em>Weather and Forecasting</em>, 7, 692-698.</li>
+    <li>Huld, T., Müller, R., Gambardella, A. (2012). <a href="https://doi.org/10.1016/j.solener.2012.03.006">A new solar radiation database for estimating PV performance in Europe and Africa</a>. <em>Solar Energy</em>, 86, 1803-1815.</li>
+    <li><a href="https://joint-research-centre.ec.europa.eu/photovoltaic-geographical-information-system-pvgis_en">PVGIS</a>, Avrupa Komisyonu Ortak Araştırma Merkezi. API v5.3, PVGIS-SARAH3.</li>
+    <li>Breiman, L. (2001). <a href="https://doi.org/10.1023/A:1010933404324">Random forests</a>. <em>Machine Learning</em>, 45, 5-32.</li>
+    <li>Yazılım: <a href="https://scikit-learn.org">scikit-learn</a>, <a href="https://lightgbm.readthedocs.io">LightGBM</a>, <a href="https://xgboost.readthedocs.io">XGBoost</a>, NumPy, pandas. Sürümler: <span id="surum">…</span></li>
+  </ul>
+  <h3>Ders önerisiyle fark</h3>
+  <p>İlk proje önerisinde NASA POWER verisi, %80/20 bölme ve XGBoost yazıyordu. Uygulamada PVGIS-SARAH3, yıl bazlı bölme ve altı farklı ML yaklaşımı kullanıldı.</p>
+</div></section>
+
+<section id="sozluk"><div class="sar metin">
+  <h2>Terim sözlüğü</h2>
+  <dl id="sozluk-liste"></dl>
+</div></section>
+</main>
+<footer><div class="sar">Muhammed Mert Erdoğan · İstanbul Üniversitesi-Cerrahpaşa, Makine Mühendisliği · 2026</div></footer>
+<script type="module">
+import { SOZLUK, veri } from "./js/ortak.js";
+document.getElementById("sozluk-liste").innerHTML = Object.values(SOZLUK)
+  .sort((a, b) => a[0].localeCompare(b[0], "tr"))
+  .map(([ad, m]) => `<dt><strong>${ad}</strong></dt><dd style="margin-bottom:12px">${m}</dd>`).join("");
+veri("bilgi").then((b) => (document.getElementById("surum").textContent = Object.entries(b.surumler).map(([k, v]) => `${k} ${v}`).join(", ")));
+</script>
+</body>
+</html>

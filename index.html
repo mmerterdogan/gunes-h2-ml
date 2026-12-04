@@ -3,245 +3,225 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Güneşten hidrojen üretiminin makine öğrenmesiyle tahmini</title>
-<meta name="description" content="PV beslemeli PEM elektrolizörün bir saat sonraki hidrojen debisini tahmin eden ders projesi: yöntem, İstanbul ve Konya sonuçları, kısıtlar.">
-<style>
-:root{--ink:#17202a;--mute:#5d6875;--line:#dde1e6;--bg:#fff;--soft:#f4f6f8;--blue:#0b5fa5;--sun:#c75000;--green:#1e6b33}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font:17px/1.65 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
-a{color:var(--blue)}
-.wrap{max-width:880px;margin:0 auto;padding:0 20px}
-nav{position:sticky;top:0;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);z-index:2}
-nav .wrap{display:flex;gap:22px;overflow-x:auto;white-space:nowrap;padding-top:11px;padding-bottom:11px;font-size:14.5px}
-nav a{text-decoration:none;color:var(--mute)}
-nav a:hover{color:var(--blue)}
-header{background:var(--soft);padding:68px 0 52px}
-.kicker{color:var(--sun);font-size:13px;font-weight:600;letter-spacing:.06em}
-h1{font-size:clamp(28px,5vw,44px);line-height:1.18;margin:12px 0 18px}
-.lead{font-size:19px;color:var(--mute);max-width:680px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:36px}
-.stat{background:#fff;border-left:4px solid var(--blue);padding:16px 18px}
-.stat b{display:block;font-size:30px;line-height:1.2}
-.stat span{font-size:14px;color:var(--mute)}
-section{padding:56px 0 6px;scroll-margin-top:36px}
-h2{font-size:27px;line-height:1.25;margin-bottom:16px}
-h3{font-size:19px;margin:30px 0 8px}
-p{margin-bottom:14px}
-ul,ol{margin:0 0 16px 22px}
-li{margin-bottom:6px}
-figure{margin:22px 0}
-figure img{width:100%;height:auto;border:1px solid var(--line)}
-figure.tall{max-width:620px;margin-inline:auto}
-figcaption{font-size:14px;color:var(--mute);margin-top:6px}
-.formula{background:var(--soft);text-align:center;padding:18px;font-size:21px;font-weight:600;color:var(--blue);margin:18px 0}
-.note{border-left:4px solid var(--sun);padding:4px 0 4px 16px;margin:20px 0}
-.scroll{overflow-x:auto;margin:16px 0}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left}
-th{font-size:13.5px;color:var(--mute)}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-.switch{display:flex;flex-wrap:wrap;gap:10px 24px;margin:18px 0}
-.switch div{display:flex}
-button{font:inherit;font-size:14.5px;background:#fff;border:1px solid var(--line);padding:7px 14px;cursor:pointer;color:var(--ink)}
-button+button{border-left:0}
-button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
-.row{display:grid;grid-template-columns:190px 1fr 52px 76px;gap:12px;align-items:center;padding:7px 0;font-size:15px}
-.track{background:var(--soft);height:18px}
-.bar{height:100%;background:#90a4ae;transition:width .35s}
-.row.ml .bar{background:var(--green)}
-.row span:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
-.row.head{font-size:13px;color:var(--mute)}
-.refs li{font-size:15px}
-footer{border-top:1px solid var(--line);margin-top:56px;padding:26px 0 44px;font-size:14px;color:var(--mute)}
-@media(max-width:600px){.row{grid-template-columns:1fr 46px 60px}.row .track{grid-column:1/-1;order:4;height:10px}}
-</style>
+<title>Güneşten hidrojen: yarınki üretimi bilebilir miyiz?</title>
+<meta name="description" content="Güneş enerjisiyle hidrojen üretimini sıfırdan anlatan ve bir PV-PEM sisteminin 1-24 saat sonraki üretimini makine öğrenmesiyle tahmin eden araştırma projesi.">
+<link rel="stylesheet" href="css/stil.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23f2a900'/><text x='16' y='21' font-size='13' text-anchor='middle' font-family='Georgia' fill='%2314213d'>H2</text></svg>">
 </head>
 <body>
-
-<nav><div class="wrap">
-  <a href="#problem">Problem</a>
-  <a href="#yontem">Yöntem</a>
-  <a href="#sonuclar">Sonuçlar</a>
-  <a href="#sehirler">İki şehir</a>
-  <a href="#literatur">Literatür ve patent</a>
-  <a href="#kisitlar">Kısıtlar</a>
-  <a href="#kaynaklar">Kaynaklar</a>
-</div></nav>
-
-<div class="wrap"><p class="note" role="note" style="margin-top:18px"><strong>Revizyon sürüyor.</strong> Bu sayfadaki bazı sonuçlar düzeltilecek. Test aylarının tamamı eğitim verisinin dışında kaldığı için "İklimsel ortalama" satırı hatalı, sabit ortalamayı gösteriyor. Daha güçlü bir kalıcılık yöntemiyle karşılaştırıldığında makine öğrenmesinin kazancı da burada göründüğünden küçük.</p></div>
-
-<header><div class="wrap">
-  <div class="kicker">GÜNEŞ ENERJİSİ TABANLI HİDROJEN EKONOMİSİ · DERS PROJESİ</div>
-  <h1>Bir saat sonra ne kadar hidrojen üretilecek?</h1>
-  <p class="lead">Güneş panelinden beslenen bir PEM elektrolizörün bir sonraki saatteki hidrojen debisini makine öğrenmesiyle tahmin ettik. Işınım ve sıcaklık PVGIS uydu verisinden, hidrojen debisi ise fiziksel modelden geliyor.</p>
-  <div class="stats">
-    <div class="stat"><b>0,69</b><span>İstanbul, bir saat ileri tahminde R² (Random Forest, gündüz saatleri)</span></div>
-    <div class="stat" style="border-color:var(--sun)"><b>0,47</b><span>Aynı testte kalıcılık yöntemi: "gelecek saat bu saatle aynı"</span></div>
-    <div class="stat" style="border-color:var(--green)"><b>%14,4</b><span>Random Forest hatası (nMAE). Kalıcılıkta %17,5</span></div>
+<a class="atla" href="#icerik">İçeriğe geç</a>
+<header class="ust">
+  <div class="sar">
+    <nav aria-label="Sayfalar"><a href="index.html" aria-current="page">Hikâye</a><a href="yontem.html">Yöntem ve sonuçlar</a><a href="kaynaklar.html">Kaynaklar ve sözlük</a></nav>
+    <button id="tema" type="button">Tema</button>
   </div>
-</div></header>
+  <div id="ilerleme"></div>
+</header>
 
-<main class="wrap">
-
-<section id="problem">
-  <h2>Güneş değişken, elektrolizör ise karar bekliyor</h2>
-  <p>Elektroliz, suyu elektrikle hidrojen ve oksijene ayırır. Elektrik güneşten geliyorsa ürüne yeşil hidrojen denir.</p>
-  <div class="formula">2 H₂O + elektrik → 2 H₂ + O₂</div>
-  <p>Bulut geçtiğinde ışınım hızla düşer ve üretim de onunla birlikte dalgalanır. Tesisi işleten kişinin bir sonraki saati bilmesi şu kararlarda işe yarar:</p>
-  <ul>
-    <li>depolamanın ne zaman doldurulacağı,</li>
-    <li>stack'in ne zaman beklemeye alınacağı,</li>
-    <li>şebekeden ne zaman güç çekileceği.</li>
-  </ul>
-</section>
-
-<section id="yontem">
-  <h2>Yöntem</h2>
-  <ol>
-    <li><strong>Veri:</strong> PVGIS v5.3 (SARAH3) saatlik ışınım ve sıcaklık. İstanbul ve Konya, 2020, 35° eğimli ve güneye bakan panel.</li>
-    <li><strong>Hedef:</strong> 100 kWp PV dizisi ve 50 kW PEM elektrolizörün fiziksel modeliyle hesaplanan hidrojen debisi.</li>
-    <li><strong>Öznitelik:</strong> gecikmeli gözlemler, berraklık indeksi ve önceden hesaplanabilen güneş konumu bilgisi.</li>
-    <li><strong>Bölme:</strong> kronolojik, %70 eğitim, %15 doğrulama, %15 test. Veri karıştırılmadı.</li>
-    <li><strong>Model:</strong> önce basit referans yöntemler, sonra 300 ağaçlı Random Forest ve Extra Trees.</li>
-  </ol>
-
-  <h3>Fiziksel model</h3>
-  <p>Nominal noktada akım 583,6 A, akım yoğunluğu 1,17 A/cm², hücre gerilimi 1,71 V, debi 1,06 kg/h ve özgül tüketim 47 kWh/kg (yalnız stack). Akım yoğunluğu ve gerilim PEM için beklenen aralıkta.</p>
-  <figure><img src="img/F1_fiziksel_model.png" alt="Elektrolizör fiziksel modelinin eğrileri" loading="lazy"><figcaption>Akım yoğunluğu arttıkça hücre gerilimi yükseliyor. Faraday verimi ise kısmi yükte hızla düşüyor.</figcaption></figure>
-  <figure class="tall"><img src="img/F2_sistem_zinciri.png" alt="Işınımdan hidrojen debisine sistem zinciri" loading="lazy"><figcaption>Işınımdan debiye zincir. Öğlen saatlerinde stack nominal güçte sınırlanıyor, sabah ve akşam bekleme eşiği devreye giriyor.</figcaption></figure>
-  <figure><img src="img/F3_veri_yapisi.png" alt="Veri setinin yapısı ve kronolojik bölme" loading="lazy"><figcaption>Veri seti ve kronolojik bölme.</figcaption></figure>
-</section>
-
-<section id="sonuclar">
-  <h2>Sonuçlar</h2>
-  <p>İki ayrı senaryo var. <strong>Senaryo A</strong> aynı andaki ışınım ve sıcaklıktan o anki debiyi hesaplıyor. <strong>Senaryo B</strong> geçmiş gözlemlerle bir sonraki saati tahmin ediyor ve o saatin ışınımını görmüyor.</p>
-  <p class="note">A'da R² 0,998'e çıkıyor. Bu skor problemin kolaylığını gösteriyor, çünkü model cevabı belirleyen girdiyi görüyor. Projenin asıl sonucu B.</p>
-
-  <div class="switch">
-    <div role="group" aria-label="Senaryo"><button data-s="B" aria-pressed="true">B: bir saat ileri</button><button data-s="A" aria-pressed="false">A: aynı an</button></div>
-    <div role="group" aria-label="Şehir"><button data-l="istanbul" aria-pressed="true">İstanbul</button><button data-l="konya" aria-pressed="false">Konya</button></div>
+<main id="icerik">
+<div class="giris"><div class="sar">
+  <div class="etiket">Güneş enerjisi · hidrojen · tahmin</div>
+  <h1>Güneşten hidrojen üretmek mümkün.<br>Peki ne kadar üreteceğimizi önceden bilebilir miyiz?</h1>
+  <p class="buyuk">Güneş paneliyle beslenen bir sistem, hava izin verdiği kadar hidrojen üretir. Bu çalışma, böyle bir sistemin 1 ile 24 saat sonraki üretimini tahmin etmeyi dener ve makine öğrenmesinin buna gerçekte ne kadar katkı verdiğini ölçer.</p>
+  <div class="sema kahraman" aria-hidden="true">
+    <svg viewBox="0 0 900 120">
+      <circle cx="55" cy="55" r="30" fill="var(--gunes-d)"/>
+      <path class="akis" d="M92 55H240" stroke="var(--gunes-d)"/>
+      <g transform="translate(245 30)"><path d="M12 0h96L96 50H0z" fill="var(--su)"/><path d="M36 0 24 50M62 0 50 50M88 0 76 50M6 25h96" stroke="var(--zemin)" stroke-width="2"/></g>
+      <path class="akis" d="M362 55H520" stroke="var(--gunes-d)"/>
+      <g transform="translate(525 22)"><rect width="110" height="66" rx="6" class="kutu"/><path d="M22 10v46M38 10v46M54 10v46M70 10v46M86 10v46" stroke="var(--su)" stroke-width="5"/></g>
+      <path class="akis" d="M640 55H788" stroke="var(--h2)"/>
+      <circle cx="825" cy="55" r="32" fill="none" stroke="var(--h2)" stroke-width="4"/><text x="825" y="60" text-anchor="middle">H₂</text>
+      <text x="55" y="112" text-anchor="middle">Güneş</text><text x="300" y="112" text-anchor="middle">Panel</text><text x="580" y="112" text-anchor="middle">Elektrolizör</text><text x="825" y="112" text-anchor="middle">Hidrojen</text>
+    </svg>
   </div>
-  <div class="row head"><span>Yöntem</span><span class="track" style="background:none"></span><span>R²</span><span>nMAE</span></div>
-  <div id="chart" aria-live="polite"></div>
-  <noscript><p>Tablo için JavaScript gerekiyor. Aşağıdaki şekil İstanbul'un B senaryosunu gösteriyor.</p></noscript>
+  <p><a class="dugme" href="#hidrojen">Sıfırdan başla</a><a class="dugme ikincil" href="#sonuc">Sonucu gör</a><a class="dugme ikincil" href="yontem.html">Uzman görünümü</a></p>
+  <div class="uc">
+    <div><h4>2 dakikan varsa</h4><p><a href="#zincir">Sistemi</a>, <a href="#problem">problemi</a> ve <a href="#sonuc">sonucu</a> oku.</p></div>
+    <div><h4>5 dakikan varsa</h4><p>Bu sayfayı baştan sona izle, "teknik" kutularını aç.</p></div>
+    <div><h4>Denetlemek istiyorsan</h4><p><a href="yontem.html">Veri, denklemler, ayarlar ve tüm sonuçlar</a>, <a href="kaynaklar.html">kaynaklar</a>.</p></div>
+  </div>
+</div></div>
 
-  <figure><img src="img/F4_baseline_merdiveni.png" alt="İstanbul B senaryosunda yöntemlerin nMAE ve R² karşılaştırması" loading="lazy"><figcaption>İstanbul, senaryo B. Random Forest doğrusal regresyonu da geçiyor, ama fark küçük: R² 0,65'ten 0,69'a.</figcaption></figure>
-  <figure><img src="img/F5_tahmin_ve_onem.png" alt="Test döneminde gerçek ve tahmin edilen debi ile öznitelik önemi" loading="lazy"><figcaption>Solda test döneminden bir kesit, sağda permütasyon önemi. İlk iki sırada ışınım ve berraklık indeksi var.</figcaption></figure>
-
-  <h3>Gece saatleri skoru şişiriyor</h3>
-  <p>Verideki saatlerin yaklaşık %51'inde üretim sıfır. Bu saatler değerlendirmeye katılınca model yalnızca karanlığı bildiği için bile puan topluyor. Aşağıdaki değerler İstanbul, senaryo B, Random Forest için.</p>
-  <div class="scroll"><table>
-    <tr><th>Değerlendirme kümesi</th><th class="n">R²</th></tr>
-    <tr><td>Tüm saatler, gece dahil</td><td class="n">0,830</td></tr>
-    <tr><td><strong>Yalnız gündüz (raporlanan)</strong></td><td class="n"><strong>0,694</strong></td></tr>
-    <tr><td>Yalnız üretim olan saatler</td><td class="n">0,622</td></tr>
+<section id="hidrojen"><div class="sar">
+  <div class="metin">
+    <div class="etiket">1 · Temel</div>
+    <h2>Hidrojen neden konuşuluyor?</h2>
+    <p>Hidrojen en hafif elementtir ve doğada çoğunlukla başka maddelere bağlı bulunur: suda, doğal gazda, canlılarda. Onu serbest elde etmek için enerji harcamak gerekir. Bu yüzden hidrojene enerji <em>kaynağı</em> yerine enerji <strong>taşıyıcısı</strong> denir. Bir yerde üretilen enerjiyi depolayıp başka bir zamanda ya da yerde kullanmaya yarar.</p>
+    <p>Bugün amonyak (gübre) üretiminde ve petrol rafinerilerinde yoğun biçimde kullanılıyor. Çelik üretimi, ağır taşımacılık ve uzun süreli enerji depolama ise gündemdeki yeni alanlar.</p>
+  </div>
+  <div class="tablo"><table>
+    <thead><tr><th>Adlandırma</th><th>Nasıl üretilir</th><th>Karbon durumu</th></tr></thead>
+    <tbody>
+      <tr><td>Gri</td><td>Doğal gazın buharla reformlanması</td><td>CO₂ atmosfere gider</td></tr>
+      <tr><td>Mavi</td><td>Aynı yöntem, CO₂ yakalama ile</td><td>Salımın bir bölümü tutulur</td></tr>
+      <tr class="vurgu"><td>Yeşil</td><td>Yenilenebilir elektrikle suyun elektrolizi</td><td>Üretim sırasında CO₂ çıkmaz</td></tr>
+    </tbody>
   </table></div>
-</section>
+  <div class="iki metin">
+    <div><h4>Güçlü yanları</h4><ul><li>Yakıt hücresinde kullanıldığında egzozdan su çıkar.</li><li>Kütle başına enerjisi yüksektir (alt ısıl değer 33,3 kWh/kg).</li><li>Uzun süre depolanabilir.</li></ul></div>
+    <div><h4>Zorlukları</h4><ul><li>Üretirken, sıkıştırırken ve taşırken enerji kaybedilir.</li><li>Hacim başına enerjisi düşük olduğu için depolaması zordur.</li><li>Kolay tutuşur, sızdırmazlık ister.</li></ul></div>
+  </div>
+</div></section>
 
-<section id="sehirler">
-  <h2>İstanbul ve Konya</h2>
-  <div class="scroll"><table>
-    <tr><th></th><th class="n">İstanbul</th><th class="n">Konya</th></tr>
-    <tr><td>Yıllık ışınım (kWh/m²)</td><td class="n">1745</td><td class="n">2077</td></tr>
-    <tr><td>Yıllık hidrojen (kg)</td><td class="n">2562</td><td class="n">2930</td></tr>
-    <tr><td>R², bir saat ileri (Random Forest)</td><td class="n">0,694</td><td class="n">0,728</td></tr>
+<section id="zincir"><div class="sar">
+  <div class="metin">
+    <div class="etiket">2 · Sistem</div>
+    <h2>Güneşten hidrojene adım adım</h2>
+    <p>Bir kutuya tıkla ya da Tab ile gezip Enter'a bas. Bu çalışmadaki örnek sistem 100 kWp güneş paneli ve 50 kW elektrolizörden oluşuyor.</p>
+  </div>
+  <div class="sema kaydir" id="zincir-sema"></div>
+  <p><button type="button" id="durdur" aria-pressed="false">Hareketi durdur</button></p>
+  <div class="panel" id="zincir-panel" aria-live="polite"></div>
+
+  <h3 id="hucre">Elektrolizörün içinde ne oluyor?</h3>
+  <p class="metin"><button class="t" data-t="elektroliz">Elektroliz</button> sırasında su bir tarafta oksijen, proton ve elektrona ayrılır. Protonlar membrandan, elektronlar dış devreden karşıya geçer ve orada birleşip hidrojen olur.</p>
+  <div class="secim"><div class="grup" id="hucre-adim" role="group" aria-label="Adım"></div></div>
+  <div class="sema kaydir" id="hucre-sema"></div>
+  <p class="panel" id="hucre-metin" aria-live="polite"></p>
+  <details class="teknik"><summary>Reaksiyonlar, gerilim ve Faraday yasası</summary>
+    <p class="formul">Anot: 2 H₂O → O₂ + 4 H⁺ + 4 e⁻<br>Katot: 4 H⁺ + 4 e⁻ → 2 H₂<br>Toplam: 2 H₂O → 2 H₂ + O₂</p>
+    <p>Modelde hücre gerilimi üç parçadan oluşur: tersinir gerilim, reaksiyonu yürütmek için gereken aktivasyon gerilimi ve membranla temas dirençlerindeki ohmik kayıp.</p>
+    <p class="formul">V = V<sub>tersinir</sub>(T) + V<sub>akt</sub>(j,T) + j·R(T, yaş)</p>
+    <p>Nominal noktada (50 kW, 60 °C, yeni stack) bunlar <span data-s="vrev">…</span> V + <span data-s="vakt">…</span> V + <span data-s="vohm">…</span> V = <strong><span data-s="v">…</span> V</strong> ediyor. Akım yoğunluğu <span data-s="j">…</span> A/cm².</p>
+    <p class="formul">ṁ<sub>H₂</sub> = η<sub>F</sub> · N·I / (2F) · M<sub>H₂</sub></p>
+    <p>Faraday yasasına göre üretilen hidrojen akımla orantılıdır. N hücre sayısı, I akım, F Faraday sabiti, η<sub>F</sub> ise <button class="t" data-t="faraday">Faraday verimi</button>. Nominal debi <span data-s="mdot">…</span> kg/h, stack'in özgül tüketimi <span data-s="ozgul">…</span> kWh/kg. Katot aşırı gerilimi, basınç etkisi ve yardımcı sistemler modelde yok.</p>
+  </details>
+</div></section>
+
+<section id="problem"><div class="sar">
+  <div class="metin">
+    <div class="etiket">3 · Mühendislik problemi</div>
+    <h2>Güneş her gün aynı çalışmıyor</h2>
+    <p>Gece üretim yok. Gündüz ise bulut, mevsim, sıcaklık ve konum <button class="t" data-t="isinim">ışınımı</button> sürekli değiştiriyor. Aşağıda aynı sistemin haziran ayından üç farklı hava gününde nasıl davrandığını görebilirsin.</p>
+  </div>
+  <figure class="grafik">
+    <h4>Üç farklı gün</h4>
+    <div class="secim"><div class="grup" id="gun-sehir" role="group" aria-label="Şehir"></div><div class="grup" id="gun-tur" role="group" aria-label="Hava"></div></div>
+    <p id="gun-ozet" aria-live="polite"></p>
+    <h4>Güneş ışınımı</h4><div class="cizim" id="gun-g" data-yukleniyor></div>
+    <h4>Hidrojen debisi (model)</h4><div class="cizim" id="gun-h" data-yukleniyor></div>
+    <div class="uchlu">
+      <p><b>Ne gösteriyor</b> Panele düşen güneş gücü ve aynı saatlerde fizik modelinin hesapladığı hidrojen.</p>
+      <p><b>Sonuç</b> Açık günde öğle saatlerinde üretim düz bir tepede kalıyor, çünkü elektrolizör 50 kW'tan fazlasını alamıyor. Kapalı günde ışınımdaki iniş çıkışlar üretime yansıyor.</p>
+      <p><b>Neden önemli</b> Işınımdaki değişim hidrojene birebir yansımaz: tavanda kırpılır, düşük yükte sistem tümden durur.</p>
+    </div>
+  </figure>
+  <div class="metin">
+    <h3>Araştırma sorusu</h3>
+    <p class="not h2"><strong>Bir saat, altı saat ya da bir gün sonra ne kadar hidrojen üreteceğimizi şimdiden bilebilir miyiz?</strong></p>
+  </div>
+  <div class="iki metin">
+    <div><h4>Bu çalışmada ölçülen</h4><ul><li>1, 3, 6, 12 ve 24 saat sonraki debinin tahmin hatası</li><li>Bu hatanın basit yöntemlere göre ne kadar azaldığı</li><li>İstanbul ve Konya arasındaki fark</li></ul></div>
+    <div><h4>Olası uygulamalar (burada denenmedi)</h4><ul><li>Depolama doluluk planı</li><li>Elektrolizörü beklemeye alma ya da başlatma kararı</li><li>Şebekeden güç alma zamanlaması</li></ul></div>
+  </div>
+</div></section>
+
+<section id="neden"><div class="sar">
+  <div class="metin">
+    <div class="etiket">4 · Neden makine öğrenmesi?</div>
+    <h2>Denklemimiz varken modele ne gerek var?</h2>
+    <p>Fizik modeli şu soruyu yanıtlar: <em>ışınım şu kadarsa üretim ne olur?</em> Yarınki ışınımı ise bilmiyor. Zor olan hidrojen hesabı değil, havayı öngörmek.</p>
+  </div>
+  <div class="tablo"><table>
+    <thead><tr><th>Yaklaşım</th><th>Neyi kullanır</th><th>Bu çalışmada</th></tr></thead>
+    <tbody>
+      <tr><td>Anlık fiziksel hesap</td><td>Şu anki ışınım ve sıcaklık</td><td>Hedef veriyi üretmek için. Tahmin değil.</td></tr>
+      <tr><td>Basit istatistiksel tahmin</td><td>"Hava şimdiki gibi sürer" ya da "bu mevsimin ortalaması olur"</td><td>Referans olarak denendi</td></tr>
+      <tr><td>Veri tabanlı (ML) tahmin</td><td>Geçmiş yıllardaki örüntüler</td><td>Denendi</td></tr>
+      <tr><td>Hibrit</td><td>ML havanın berraklığını tahmin eder, fizik hidrojene çevirir</td><td>Denendi</td></tr>
+      <tr><td>Sayısal hava tahmini + fizik</td><td>Meteoroloji modelinin ileriye dönük ışınım öngörüsü</td><td>Denenmedi. Uzun ufuklar için güçlü bir aday.</td></tr>
+    </tbody>
   </table></div>
-  <p>Konya daha az bulutlu. Orada hem üretim daha yüksek hem tahmin daha kolay. Konya'da en yüksek skoru 0,741 ile Extra Trees veriyor.</p>
-  <figure><img src="img/F6_lokasyon.png" alt="İstanbul ve Konya için ışınım, hidrojen üretimi ve tahmin doğruluğu" loading="lazy"></figure>
-</section>
+  <h3>Tahmin anında ne biliniyor?</h3>
+  <div class="secim"><div class="grup" id="ufuk-secim" role="group" aria-label="Tahmin ufku"></div></div>
+  <div class="zaman" id="zaman-serit" aria-hidden="true"></div>
+  <p id="zaman-metin" class="metin" aria-live="polite"></p>
+  <div class="iki">
+    <div class="not"><strong>Model biliyor</strong><ul><li>Şu ana kadarki ışınım, sıcaklık, rüzgâr ve debi</li><li>Hedef saatte güneşin yüksekliği ve tarih (astronomi)</li><li>Geçmiş yıllardan o saat için <button class="t" data-t="zarf">berrak gök zarfı</button></li></ul></div>
+    <div class="not uyari"><strong>Model bilmiyor</strong><ul><li>Hedef saatteki ışınım ve sıcaklık</li><li>Aradaki saatlerde gelecek bulutlar</li></ul><p>Bunlar girdi olsaydı <button class="t" data-t="sizinti">veri sızıntısı</button> olurdu.</p></div>
+  </div>
+</div></section>
 
-<section id="literatur">
-  <h2>Literatür ve patent taraması</h2>
-  <p>İncelenen çalışmalar üç kümede toplanıyor:</p>
+<section id="ml"><div class="sar">
+  <div class="metin">
+    <div class="etiket">5 · Makine öğrenmesi</div>
+    <h2>Bilgisayar örneklerden nasıl öğreniyor?</h2>
+    <p>Makine öğrenmesinde kuralı elle yazmayız. Bilgisayara çok sayıda örnek veririz: her örnekte bazı girdiler (<button class="t" data-t="ozellik">öznitelikler</button>) ve doğru cevap (hedef) bulunur. Burada bir örnek tek bir saattir. Girdiler o ana kadar bilinenler, hedef ise birkaç saat sonraki hidrojen debisi.</p>
+    <h3>Eğitim, doğrulama, test</h3>
+    <p>Model bir dizi yılı görerek öğrenir, ayarları sonraki yıllarda seçilir, başarısı da hiç görmediği yıllarda ölçülür. Zamanı karıştırmıyoruz: gelecek, geçmişi eğitmek için kullanılamaz. Görmediği veride de işe yaramasına <em>genelleme</em> denir.</p>
+  </div>
+  <div class="yillar" id="yillar" aria-hidden="true"></div>
+  <p class="metin"><span data-s="gel">…</span> geliştirme yılları; bunların son dördü sırayla doğrulama için kullanıldı (<button class="t" data-t="walk">walk-forward</button>). <span data-s="test">…</span> yalnız test.</p>
+
+  <h3>Aşırı öğrenme: ezberlemek anlamak değildir</h3>
+  <p class="metin">Aşağıdaki noktalar <strong>temsili</strong>, projenin verisi değil. Modeli karmaşıklaştırdıkça eğitim noktalarına daha iyi uyar. Bir yerden sonra gürültüyü ezberler ve yeni noktalarda hatası büyür.</p>
+  <figure class="grafik">
+    <label for="karmasik">Model karmaşıklığı: <strong id="karmasik-deger"></strong> parça</label>
+    <input type="range" id="karmasik" min="1" max="48" value="4">
+    <div class="cizim" id="asiri"></div>
+    <p id="asiri-metin" aria-live="polite"></p>
+  </figure>
+
+  <h3>Karar ağacında gezin</h3>
+  <p class="metin">Ağaç tabanlı modeller bir dizi evet/hayır sorusu sorar. Aşağıdaki ağaç projenin <strong>gerçek eğitim verisiyle kuruldu</strong>, ama gezilebilsin diye bilerek küçük tutuldu (en fazla 4 soru). Değerleri değiştir ve yolun nasıl değiştiğini izle.</p>
+  <figure class="grafik agac">
+    <div class="secim"><div class="grup" id="agac-sehir" role="group" aria-label="Şehir"></div></div>
+    <div class="iki" id="agac-girdi" data-yukleniyor></div>
+    <ol id="agac-yol" aria-live="polite"></ol>
+    <p id="agac-not"></p>
+  </figure>
+  <div class="metin">
+    <h3>Kullanılan yöntemler</h3>
+    <ul>
+      <li><strong>Random Forest:</strong> verinin farklı örnekleriyle yüzlerce ağaç kurar ve tahminlerinin ortalamasını alır. Tek ağacın kararsızlığı azalır.</li>
+      <li><strong>Extra Trees:</strong> aynı fikir, soru eşiklerini daha rastgele seçer.</li>
+      <li><strong>LightGBM ve XGBoost:</strong> ağaçları sırayla ekler. Her yeni ağaç öncekilerin hatasını düzeltmeye çalışır.</li>
+      <li><strong>Ridge:</strong> ağaçsız, ağırlıklı toplam. Karşılaştırma için.</li>
+      <li><strong>Hibrit:</strong> LightGBM yalnız <button class="t" data-t="kt">berraklık indeksini</button> tahmin eder, gerisini fizik modeli hesaplar.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section id="sonuc"><div class="sar">
+  <div class="metin">
+    <div class="etiket">6 · Sonuç</div>
+    <h2>Basit bir yöntem şaşırtıcı derecede iyi. Makine öğrenmesi üstüne biraz daha ekliyor.</h2>
+    <p>Makine öğrenmesini zayıf bir rakiple kıyaslamak kolay galibiyet verir. Bu yüzden karşısına güçlü bir <button class="t" data-t="referans">referans</button> koyduk: havanın şu anki berraklığını o mevsimin ortalamasıyla harmanlayan, makine öğrenmesi içermeyen bir yöntem.</p>
+    <p class="not h2">İstanbul'da bir saat sonrası için referansın ortalama hatası <strong><span data-s="ist1ref">…</span> g/h</strong>. Seçilen ML modeli bunu <strong><span data-s="ist1ml">…</span> g/h</strong> değerine indiriyor: <span data-s="ist1skill">…</span> daha az hata. Konya'da hata <span data-s="kon1ref">…</span> g/h'den <span data-s="kon1ml">…</span> g/h'ye iniyor (<span data-s="kon1skill">…</span>). Karşılaştırma için sistemin nominal üretimi yaklaşık <span data-s="nominal">…</span> g/h.</p>
+  </div>
+  <figure class="grafik">
+    <h4>Ne kadar ileriye bakarsak o kadar zorlaşıyor</h4>
+    <div class="secim"><div class="grup" id="sonuc-sehir" role="group" aria-label="Şehir"></div></div>
+    <div class="cizim" id="sonuc-ufuk" data-yukleniyor></div>
+    <div class="uchlu">
+      <p><b>Ne gösteriyor</b> Tahmin ufkuna göre ortalama mutlak hata. Alt çizgi daha iyi. Test <span data-s="test">…</span>, yalnız gündüz saatleri.</p>
+      <p><b>Sonuç</b> Güçlü referans ile ML modeli arasındaki mesafe, ikisinin yalın kalıcılıktan farkına göre küçük.</p>
+      <p><b>Neden önemli</b> ML'in katkısı ölçülebilir, ama yarınki havayı tek başına bilemiyor. Bunun için hava tahmini verisi denenmeli.</p>
+    </div>
+  </figure>
+  <div class="metin">
+    <p id="kazanc-metin"></p>
+    <p id="kapali-metin" class="not uyari"></p>
+    <p><a class="dugme" href="yontem.html#sonuclar">Tüm sonuçlar</a></p>
+  </div>
+</div></section>
+
+<section id="kisit"><div class="sar metin">
+  <div class="etiket">7 · Sınırlar</div>
+  <h2>Bu sonuçlar neyi söylemiyor?</h2>
   <ul>
-    <li><strong>Elektrolizör performansı:</strong> laboratuvar verisinde Random Forest, XGBoost ve SVM karşılaştırmaları. Tablo verisinde ağaç modelleri öne çıkıyor.</li>
-    <li><strong>Sistem seviyesi tahmin:</strong> güneş ve rüzgâr kaynaklı sistemlerde CatBoost, Extra Trees ve hibrit kurulumlar.</li>
-    <li><strong>Derin öğrenme ve kontrol:</strong> Transformer ile izleme, PINN ile membran degradasyonu, model öngörülü kontrol ve pekiştirmeli öğrenme.</li>
+    <li>Hidrojen miktarı <strong>ölçülmedi</strong>. Hava verisinden fizik modeliyle hesaplandı. Başarı, bu modelin davranışını tahmin etme başarısıdır.</li>
+    <li>Hava verisi yer istasyonu ölçümü değil, uydu görüntülerinden türetilmiş PVGIS-SARAH3 serisi.</li>
+    <li>Elektrolizör modeli deneysel bir cihazla karşılaştırılmadı, bazı parametreler temsili.</li>
+    <li>Gelecekteki hava için meteoroloji tahmini kullanılmadı.</li>
+    <li>Sonuçlar iki şehir ve tek bir sistem boyutu için.</li>
   </ul>
-  <p>Taramada iki boşluk gördük. Çalışmalar kendi verilerinde skor verdiği için sonuçlar ortak bir referansla karşılaştırılamıyor. Kontrol kararına giren saatlik tahminin kalıcılık yöntemine göre kazancı da az raporlanıyor.</p>
-
-  <h3>En yakın patent: US12712480B1 (2026)</h3>
-  <div class="scroll"><table>
-    <tr><th></th><th>US12712480B1</th><th>Bu proje</th></tr>
-    <tr><td>Elektrolizör</td><td>rSOC, 750-850 °C</td><td>PEM, 60-80 °C</td></tr>
-    <tr><td>Tahmin hedefi</td><td>Çalışma modu, 5 sınıf</td><td>Hidrojen debisi</td></tr>
-    <tr><td>Ufuk</td><td>72 saat</td><td>1 saat</td></tr>
-    <tr><td>Girdiler</td><td>Hava, uydu, piyasa fiyatı</td><td>Işınım, sıcaklık, gecikmeli debi</td></tr>
-  </table></div>
-</section>
-
-<section id="kisitlar">
-  <h2>Kısıtlar</h2>
-  <ul>
-    <li>Hidrojen debisi gerçek ölçüm değil, fiziksel modelden üretildi. Işınım ve sıcaklık PVGIS uydu verisi.</li>
-    <li>47 kWh/kg yalnız stack tüketimi. Yardımcı sistemler eklenince 52-55 bandı bekleniyor.</li>
-    <li>Tek yıllık veri, mevsimler arası genellemeyi sınırlıyor.</li>
-    <li>Membran degradasyonu basit bir doğrusal modelle temsil ediliyor.</li>
-    <li>Saatlik çözünürlük daha kısa süreli bulut hareketlerini göstermiyor.</li>
-  </ul>
-  <h3>Sonraki adımlar</h3>
-  <ul>
-    <li>Gerçek elektrolizör ölçümleriyle doğrulama.</li>
-    <li>Tahmin ufkunu 6 ve 24 saate çıkarma.</li>
-    <li>Tahmini model öngörülü kontrol döngüsüne bağlama.</li>
-    <li>Nokta tahmini yerine belirsizlik aralığı verme.</li>
-  </ul>
-</section>
-
-<section id="kaynaklar">
-  <h2>Kaynaklar</h2>
-  <ol class="refs">
-    <li><a href="https://www.sciencedirect.com/science/article/abs/pii/S0016236124020027">Performance prediction of experimental PEM electrolyzer using machine learning algorithms</a>. Fuel, 2024.</li>
-    <li><a href="https://www.sciencedirect.com/science/article/abs/pii/S0098135424003727">Machine learning in PEM water electrolysis: A study of hydrogen production and operating parameters</a>. Computers &amp; Chemical Engineering, 2024.</li>
-    <li><a href="https://www.sciencedirect.com/science/article/abs/pii/S0360319925000229">Predicting green hydrogen production using electrolyzers driven by photovoltaic panels and wind turbines based on machine learning techniques</a>. International Journal of Hydrogen Energy, 2025.</li>
-    <li><a href="https://www.sciencedirect.com/science/article/abs/pii/S0196890423002224">Optimization of a solar-based PEM methanol/water electrolyzer using machine learning and animal-inspired algorithms</a>. Energy Conversion and Management, 2023.</li>
-    <li><a href="https://www.researchgate.net/publication/375698711">Application of machine learning in evaluating and optimizing the hydrogen production performance of a solar-based electrolyzer system</a>. 2023.</li>
-    <li><a href="https://www.sciencedirect.com/science/article/abs/pii/S1359431125015157">Optimized hydrogen production through machine learning: comparative analysis of electrolyzer technologies using hybrid renewable energy</a>. Applied Thermal Engineering, 2025.</li>
-    <li><a href="https://arxiv.org/pdf/2605.19107">Performance Monitoring of Proton Exchange Membrane Water Electrolyzer by Transformers-Based Machine Learning Model</a>. arXiv, 2026.</li>
-    <li><a href="https://arxiv.org/pdf/2507.02887">Modeling Membrane Degradation in PEM Electrolyzers with Physics-Informed Neural Networks</a>. arXiv, 2025.</li>
-    <li><a href="https://arxiv.org/pdf/2609.11933">Towards Sustainable Hydrogen Systems: Supply Chain Optimization with Model Predictive Control and Reinforcement Learning</a>. arXiv, 2026.</li>
-    <li><a href="https://www.sciencedirect.com/science/article/abs/pii/S0360319925032999">Research on multi-time scale optimization strategy for PV-electrolyzers hydrogen production system based on MPC</a>. International Journal of Hydrogen Energy, 2025.</li>
-    <li><a href="https://www.sciencedirect.com/science/article/pii/S2213138826000500">A rolling horizon approach to optimizing green hydrogen production with grid-connected proton-exchange membrane electrolyzers</a>. 2026.</li>
-    <li><a href="https://patents.google.com/patent/US12712480B1/en">US12712480B1, Solar hydrogen fuel cell system</a>. H. H. Perritt, Jr., 2026.</li>
-    <li><a href="https://patents.justia.com/patent/20190249319">US20190249319A1, Electrolyser and energy system</a>. 2019.</li>
-    <li><a href="https://patents.google.com/patent/WO2013177700A1/en">WO2013177700A1, Electrolyser and energy system</a>. 2013.</li>
-    <li><a href="https://joint-research-centre.ec.europa.eu/photovoltaic-geographical-information-system-pvgis_en">PVGIS, European Commission Joint Research Centre</a>. API v5.3.</li>
-    <li>Pedregosa, F. ve diğerleri. Scikit-learn: Machine Learning in Python. Journal of Machine Learning Research 12, 2825-2830, 2011.</li>
-  </ol>
-</section>
+  <p class="formul">Güneşle hidrojen üretilebiliyor. Güneş değişken olduğu için üretimi önceden bilmek zor. Makine öğrenmesi geçmişteki ilişkilerden öğrenerek tahmini bir miktar iyileştiriyor.</p>
+</div></section>
 </main>
 
-<footer><div class="wrap">Muhammed Mert Erdoğan · İstanbul Üniversitesi-Cerrahpaşa, Makine Mühendisliği · 2026</div></footer>
-
-<script>
-// Değerler data/sonuclar.csv dosyasından: [R², nMAE %]
-const names=["Ortalama / kalıcılık","İklimsel ortalama","Açık gök + fizik","Doğrusal regresyon","Random Forest","Extra Trees"];
-const data={
-  istanbul:{A:[[-0.142,33.7],[-0.142,33.7],[0.168,25.4],[0.896,9.4],[0.998,1.0],[0.998,1.0]],
-            B:[[0.468,17.5],[-0.142,33.7],[0.168,25.4],[0.652,15.5],[0.694,14.4],[0.692,14.6]]},
-  konya:{A:[[0.000,32.1],[0.000,32.1],[0.392,22.1],[0.883,10.4],[0.997,1.3],[0.997,1.3]],
-         B:[[0.346,19.9],[0.000,32.1],[0.394,22.0],[0.682,15.0],[0.728,13.1],[0.741,12.9]]}
-};
-let s="B",l="istanbul";
-const chart=document.getElementById("chart");
-const tr=(v,d)=>v.toLocaleString("tr-TR",{minimumFractionDigits:d,maximumFractionDigits:d});
-names.forEach((_,i)=>chart.insertAdjacentHTML("beforeend",`<div class="row${i>3?" ml":""}"><span></span><div class="track"><div class="bar"></div></div><span></span><span></span></div>`));
-function draw(){
-  [...chart.children].forEach((row,i)=>{
-    const [r2,err]=data[l][s][i];
-    row.children[0].textContent=i===0?(s==="A"?"Sabit ortalama":"Kalıcılık"):names[i];
-    row.querySelector(".bar").style.width=Math.max(r2,0)*100+"%";
-    row.children[2].textContent=tr(r2,3);
-    row.children[3].textContent="%"+tr(err,1);
-  });
-}
-document.querySelectorAll(".switch button").forEach(b=>b.onclick=()=>{
-  b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
-  if(b.dataset.s)s=b.dataset.s; else l=b.dataset.l;
-  draw();
-});
-draw();
-</script>
+<footer><div class="sar">Muhammed Mert Erdoğan · İstanbul Üniversitesi-Cerrahpaşa, Makine Mühendisliği · 2026</div></footer>
+<script type="module" src="js/hikaye.js"></script>
 </body>
 </html>
